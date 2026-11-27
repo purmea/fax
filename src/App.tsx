@@ -8,6 +8,7 @@ import Presence from '@/sections/Presence'
 import Stack from '@/sections/Stack'
 import Place from '@/sections/Place'
 import { config } from '@/config'
+import { useSmoothScroll } from '@/hooks/useSmoothScroll'
 
 function useDark() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
@@ -27,6 +28,7 @@ function useFinePointer() {
 export default function App() {
   const dark = useDark()
   const fine = useFinePointer()
+  useSmoothScroll()
   return (
     <>
       <Film />
