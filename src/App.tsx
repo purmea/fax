@@ -6,6 +6,7 @@ import Film from '@/components/Film'
 import Intro, { Outro } from '@/sections/Intro'
 import Presence from '@/sections/Presence'
 import Stack from '@/sections/Stack'
+import NowPlaying from '@/sections/NowPlaying'
 import Place from '@/sections/Place'
 import { config } from '@/config'
 import { useSmoothScroll } from '@/hooks/useSmoothScroll'
@@ -49,6 +50,13 @@ export default function App() {
           <h2 id="h-presence" className="chapter__title">Right now</h2>
           <Presence />
         </section>
+
+        {config.audio && (
+          <section className="chapter" aria-labelledby="h-np">
+            <h2 id="h-np" className="chapter__title">Now playing</h2>
+            <NowPlaying />
+          </section>
+        )}
 
         <section className="chapter" aria-labelledby="h-stack">
           <h2 id="h-stack" className="chapter__title">What I write</h2>

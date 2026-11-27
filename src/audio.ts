@@ -1,0 +1,92 @@
+import { config } from '@/config'
+
+// Le lecteur du site, partagé entre le bouton en haut à droite et la section
+// « Now playing ». Un seul <audio> en boucle ; le volume passe par un nœud de
+// gain (fondu fiable, iPhone compris) et un analyseur donne les niveaux aux barres.
+// Les navigateurs interdisent le son avant un geste : il démarre au premier clic
+// ou à la première touche, sauf si le visiteur l'avait coupé (localStorage).
+
+type State = { ready: boolean; on: boolean }
+const KEY = 'x_x:sound'
+const FADE = 1.2
+let state: State = { ready: false, on: false }
+const subs = new Set<() => void>()
+const set = (s: Partial<State>) => { state = { ...state, ...s }; subs.forEach((f) => f()) }
+const remember = (v: 'on' | 'off') => { try { localStorage.setItem(KEY, v) } catch { /* stockage bloqué */ } }
+const wantsOff = () => { try { return localStorage.getItem(KEY) === 'off' } catch { return false } }
+
+let el: HTMLAudioElement | null = null
+let ctx: AudioContext | null = null
+let gain: GainNode | null = null
+let analyser: AnalyserNode | null = null
+let bins: Uint8Array<ArrayBuffer> | null = null
+let stopTimer = 0
+
+function graph() {
+  if (ctx || !el) return
+  try {
+    ctx = new AudioContext()
+    const src = ctx.createMediaElementSource(el)
+    analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78
+    gain = ctx.createGain(); gain.gain.value = 0
+    src.connect(analyser); analyser.connect(gain); gain.connect(ctx.destination)
+    bins = new Uint8Array(analyser.frequencyBinCount)
+  } catch { ctx = null } // sans Web Audio : lecture simple, sans barres
+}
+
+function ramp(to: number) {
+  if (ctx && gain) {
+    const t = ctx.currentTime
+    gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(to, t + FADE)
+  } else if (el) el.volume = to
+}
+
+export const player = {
+  get: () => state,
+  subscribe(f: () => void) { subs.add(f); return () => { subs.delete(f) } },
+  play(save = true) {
+    if (!el) return
+    graph(); ctx?.resume()
+    clearTimeout(stopTimer)
+    el.play().then(() => { set({ on: true }); ramp(config.volume) }).catch(() => {})
+    if (save) remember('on')
+  },
+  stop(save = true) {
+    if (!el) return
+    set({ on: false }); ramp(0)
+    clearTimeout(stopTimer); stopTimer = window.setTimeout(() => el?.pause(), FADE * 1000)
+    if (save) remember('off')
+  },
+  toggle() { if (state.on) player.stop(); else player.play() },
+  /** Niveaux 0..1 répartis sur n barres (graves à gauche), ou null sans analyseur. */
+  levels(n: number, out: number[]) {
+    if (!analyser || !bins || !state.on) return false
+    analyser.getByteFrequencyData(bins)
+    const usable = Math.floor(bins.length * 0.72) // le haut du spectre est presque vide
+    for (let i = 0; i < n; i++) {
+      const a = Math.floor(Math.pow(i / n, 1.6) * usable), b = Math.max(a + 1, Math.floor(Math.pow((i + 1) / n, 1.6) * usable))
+      let m = 0; for (let j = a; j < b; j++) m = Math.max(m, bins[j])
+      out[i] = m / 255
+    }
+    return true
+  },
+  time: () => (el ? { t: el.currentTime, d: el.duration || 0 } : { t: 0, d: 0 }),
+}
+
+if (config.audio && typeof window !== 'undefined') {
+  el = new Audio(config.audio)
+  el.loop = true; el.preload = 'auto'
+  el.addEventListener('canplay', () => set({ ready: true }), { once: true })
+  el.addEventListener('error', () => set({ ready: false }))
+  const evs = ['pointerdown', 'keydown', 'touchend'] as const
+  const first = (e: Event) => {
+    evs.forEach((n) => removeEventListener(n, first, true))
+    if ((e.target as Element | null)?.closest?.('[data-sound]')) return // ces boutons gèrent eux-mêmes
+    if (!wantsOff()) player.play(false)
+  }
+  evs.forEach((n) => addEventListener(n, first, true))
+  document.addEventListener('visibilitychange', () => {
+    if (!el) return
+    if (document.hidden) el.pause(); else if (state.on) el.play().catch(() => {})
+  })
+}
