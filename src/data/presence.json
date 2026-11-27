@@ -1,0 +1,30 @@
+{
+ "kv": {},
+ "discord_user": {
+  "avatar": "8570583d52014248025de64c02f38f65",
+  "avatar_decoration_data": null,
+  "bot": false,
+  "collectibles": null,
+  "discriminator": "0",
+  "display_name": "vdo",
+  "display_name_styles": {
+   "colors": [],
+   "effect_id": 1,
+   "font_id": 11
+  },
+  "global_name": "vdo",
+  "id": "725448887564894218",
+  "primary_guild": null,
+  "public_flags": 0,
+  "username": "qb_f"
+ },
+ "activities": [],
+ "discord_status": "offline",
+ "active_on_discord_web": false,
+ "active_on_discord_desktop": false,
+ "active_on_discord_mobile": false,
+ "active_on_discord_embedded": false,
+ "active_on_discord_vr": false,
+ "listening_to_spotify": false,
+ "spotify": null
+}
