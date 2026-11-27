@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "snapshot": "node scripts/snapshot.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "animejs": "^4.5.0",

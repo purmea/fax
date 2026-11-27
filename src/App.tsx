@@ -5,7 +5,6 @@ import { SmoothCursor } from '@/components/ui/smooth-cursor'
 import Film from '@/components/Film'
 import Intro, { Outro } from '@/sections/Intro'
 import Presence from '@/sections/Presence'
-import Coin from '@/sections/Coin'
 import Stack from '@/sections/Stack'
 import Place from '@/sections/Place'
 import { config } from '@/config'
@@ -47,11 +46,6 @@ export default function App() {
         <section className="chapter" aria-labelledby="h-presence">
           <h2 id="h-presence" className="chapter__title">Right now</h2>
           <Presence />
-        </section>
-
-        <section className="chapter" aria-labelledby="h-coin">
-          <h2 id="h-coin" className="chapter__title">Markets</h2>
-          <Coin />
         </section>
 
         <section className="chapter" aria-labelledby="h-stack">

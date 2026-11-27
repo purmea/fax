@@ -1,6 +1,6 @@
 # x_x
 
-A personal site: a clip seen through the letters, then my Discord profile **live**, live crypto prices, my languages and the time where I am.
+A personal site: a clip seen through the letters, then my Discord profile **live**, my languages and the time where I am.
 
 ## Run
 
@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-The site first shows the last saved profile and prices (`src/data/`), then switches to live data as soon as Lanyard and CoinGecko answer. To refresh the saved prices: `npm run snapshot`.
+The site first shows the last saved profile (`src/data/presence.json`), then switches to live data as soon as Lanyard answers.
 
 ## Everything is set in `src/config.ts`
 
@@ -22,7 +22,7 @@ The site first shows the last saved profile and prices (`src/data/`), then switc
 | `discordId` | your Discord user ID (see below) |
 | `discordInvite` | optional, your server invite link |
 | `profile` | what Lanyard can't see: pronouns, bio, badges (Nitro…), fallback avatar |
-| `coins`, `currency` | the coins shown (CoinGecko ids: `bitcoin`, `ethereum`, `solana`…) and the currency |
+| `audio`, `volume` | background music in `public/` (loops, fades in on the first click, mute button top right) |
 | `place` | your city, time zone and coordinates (globe + clock) |
 | `languages`, `stack` | your favourite languages and the tools in the icon cloud |
 | `links` | your accounts (Connections and footer), empty = hidden |
@@ -34,10 +34,6 @@ The profile uses [Lanyard](https://github.com/Phineas/lanyard): status, custom s
 1. Join the Lanyard server with your account: https://discord.gg/lanyard
 2. Discord → Settings → Advanced → turn on **Developer Mode**, then right-click your name → **Copy User ID**.
 3. Paste it into `discordId`.
-
-### Prices
-
-Public CoinGecko data, no key needed, refreshed every minute.
 
 ## Deploy (Vercel)
 

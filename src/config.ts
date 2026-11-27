@@ -12,10 +12,10 @@ export const config = {
   // Set to null for the generated night film.
   clip: 'clip.mp4' as string | null,
 
-  // Background music: put the mp3 in /public (public/sound.mp3). Loops, fades in on
+  // Background music: put the mp3 in /public (public/Midnite.mp3). Loops, fades in on
   // the first click or key press (browsers block sound before that), and a button
   // in the top right turns it off. If the file isn't there, the button stays hidden.
-  audio: 'sound.mp3' as string | null,
+  audio: 'Midnite.mp3' as string | null,
   volume: 0.5,
 
   // Live Discord profile (via Lanyard):
@@ -35,11 +35,6 @@ export const config = {
     // Fallback image if the Discord avatar fails to load
     avatarFallback: 'discord/avatar.png',
   },
-
-  // Live prices (CoinGecko). The first one is shown large at load.
-  // Each id is the one in the URL coingecko.com/en/coins/<id>.
-  coins: ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'dogecoin', 'cardano', 'monero', 'the-open-network', 'avalanche-2'],
-  currency: 'eur',
 
   // Where you are (for the globe and the clock)
   place: { city: 'Paris', tz: 'Europe/Paris', lat: 48.8566, lon: 2.3522 },
