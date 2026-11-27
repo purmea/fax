@@ -22,10 +22,10 @@ export default function Place({ dark }: { dark: boolean }) {
   const globe = useMemo(() => ({
     width: 800, height: 800, onRender: () => {}, devicePixelRatio: 2,
     phi: -(place.lon * Math.PI) / 180 + Math.PI / 2 - 0.4, theta: 0.35,
-    dark: dark ? 1 : 0, diffuse: dark ? 1.1 : 0.5, mapSamples: 18000, mapBrightness: dark ? 3.2 : 1.4,
-    baseColor: (dark ? [0.12, 0.13, 0.13] : [0.93, 0.91, 0.88]) as [number, number, number],
+    dark: dark ? 1 : 0, diffuse: dark ? 1.6 : 0.7, mapSamples: 18000, mapBrightness: dark ? 7 : 2.4,
+    baseColor: (dark ? [0.3, 0.32, 0.32] : [1, 1, 1]) as [number, number, number],
     markerColor: [0.62, 0.85, 0.78] as [number, number, number],
-    glowColor: (dark ? [0.08, 0.12, 0.11] : [0.95, 0.93, 0.9]) as [number, number, number],
+    glowColor: (dark ? [0.14, 0.2, 0.19] : [0.95, 0.93, 0.9]) as [number, number, number],
     markers: [{ location: [place.lat, place.lon] as [number, number], size: 0.09 }],
   }), [dark, place.lat, place.lon])
 

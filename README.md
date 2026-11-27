@@ -1,4 +1,4 @@
-# fax
+# x_x
 
 A personal site: a clip seen through the letters, then my Discord profile **live**, live crypto prices, my languages and the time where I am.
 

@@ -5,7 +5,7 @@ import { siTypescript, siPython, siRust, siLua, siReact, siNodedotjs, siVite, si
 // ─────────────────────────────────────────────────────────────────────────
 
 export const config = {
-  name: 'fax',
+  name: 'x_x',
   tagline: 'a corner of the internet, nothing more.',
 
   // Background clip: put the file in /public (e.g. public/clip.mp4) and write 'clip.mp4'.
