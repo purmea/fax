@@ -12,6 +12,12 @@ export const config = {
   // Set to null for the generated night film.
   clip: 'clip.mp4' as string | null,
 
+  // Background music: put the mp3 in /public (public/sound.mp3). Loops, fades in on
+  // the first click or key press (browsers block sound before that), and a button
+  // in the top right turns it off. If the file isn't there, the button stays hidden.
+  audio: 'sound.mp3' as string | null,
+  volume: 0.5,
+
   // Live Discord profile (via Lanyard):
   //  1. join the Lanyard server: https://discord.gg/lanyard (required, it's free)
   //  2. Discord → Settings → Advanced → Developer Mode, then right-click yourself → "Copy User ID"

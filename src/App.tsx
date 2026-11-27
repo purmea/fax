@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
+import Sound from '@/components/Sound'
 import { SmoothCursor } from '@/components/ui/smooth-cursor'
 import Film from '@/components/Film'
 import Intro, { Outro } from '@/sections/Intro'
@@ -34,7 +35,10 @@ export default function App() {
 
       <header className="top">
         <a href="#top" className="top__name">{config.name}</a>
-        <AnimatedThemeToggler className="top__theme" aria-label={dark ? 'Switch to light' : 'Switch to dark'} duration={700} />
+        <div className="top__right">
+          <Sound />
+          <AnimatedThemeToggler className="top__theme" aria-label={dark ? 'Switch to light' : 'Switch to dark'} duration={700} />
+        </div>
       </header>
 
       <main id="top">
