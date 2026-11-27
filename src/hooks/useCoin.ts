@@ -51,3 +51,27 @@ export function useMarkets(ids: string[], currency: string, snapshot?: { data: M
 
   return state
 }
+
+/**
+ * Courbe précise des dernières 24 h pour un coin : un point toutes les 5 minutes,
+ * directement dans la devise (pas de conversion), rafraîchie chaque minute.
+ * @param saved courbe enregistrée (npm run snapshot), affichée en attendant le direct.
+ */
+export function useChart(id: string, currency: string, saved?: [number, number][]) {
+  const [points, setPoints] = useState<[number, number][] | null>(saved ?? null)
+  useEffect(() => {
+    let stop = false
+    setPoints(saved ?? null)
+    const load = async () => {
+      try {
+        const j = await fetch(`${API}/coins/${id}/market_chart?vs_currency=${currency}&days=1`).then((r) => r.json())
+        if (!stop && Array.isArray(j?.prices) && j.prices.length > 10) setPoints(j.prices)
+      } catch { /* on garde la dernière courbe */ }
+    }
+    load()
+    const t = setInterval(load, 60000)
+    return () => { stop = true; clearInterval(t) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, currency])
+  return points
+}

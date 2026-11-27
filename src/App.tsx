@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { SmoothCursor } from '@/components/ui/smooth-cursor'
 import Film from '@/components/Film'
-import Intro from '@/sections/Intro'
+import Intro, { Outro } from '@/sections/Intro'
 import Presence from '@/sections/Presence'
 import Coin from '@/sections/Coin'
 import Stack from '@/sections/Stack'
@@ -62,13 +62,16 @@ export default function App() {
       </main>
 
       <footer className="end">
-        <p className="end__word" aria-hidden="true">{config.name}</p>
-        {config.links.length > 0 && <nav className="end__links" aria-label="Elsewhere">
-          {config.links.map((l) => (
-            <a key={l.label} href={l.href} target="_blank" rel="noreferrer"><span>{l.label}</span><small>{l.handle}</small></a>
-          ))}
-        </nav>}
-        <p className="end__fine">© {new Date().getFullYear()} {config.name}</p>
+        {/* La fin : l'intro à l'envers, on recule hors du film jusqu'au nom. */}
+        <Outro>
+          <p className="end__fine">© {new Date().getFullYear()} {config.name}</p>
+          {config.links.length > 0 && <nav className="end__links" aria-label="Elsewhere">
+            {config.links.map((l) => (
+              <a key={l.label} href={l.href} target="_blank" rel="noreferrer"><span>{l.label}</span><small>{l.handle}</small></a>
+            ))}
+          </nav>}
+          <a href="#top" className="end__top">Back to top</a>
+        </Outro>
       </footer>
     </>
   )
