@@ -6,10 +6,10 @@ import { config } from '@/config'
 // Les navigateurs interdisent le son avant un geste : il démarre au premier clic
 // ou à la première touche, sauf si le visiteur l'avait coupé (localStorage).
 
-type State = { ready: boolean; on: boolean }
+type State = { ready: boolean; on: boolean; gate: boolean }
 const KEY = 'x_x:sound'
 const FADE = 1.2
-let state: State = { ready: false, on: false }
+let state: State = { ready: false, on: false, gate: false }
 const subs = new Set<() => void>()
 const set = (s: Partial<State>) => { state = { ...state, ...s }; subs.forEach((f) => f()) }
 const remember = (v: 'on' | 'off') => { try { localStorage.setItem(KEY, v) } catch { /* stockage bloqué */ } }
@@ -28,7 +28,7 @@ function graph() {
     ctx = new AudioContext()
     const src = ctx.createMediaElementSource(el)
     analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78
-    gain = ctx.createGain(); gain.gain.value = 0
+    gain = ctx.createGain(); gain.gain.value = el.paused ? 0 : el.volume; el.volume = 1
     src.connect(analyser); analyser.connect(gain); gain.connect(ctx.destination)
     bins = new Uint8Array(analyser.frequencyBinCount)
   } catch { ctx = null } // sans Web Audio : lecture simple, sans barres
@@ -57,6 +57,8 @@ export const player = {
     clearTimeout(stopTimer); stopTimer = window.setTimeout(() => el?.pause(), FADE * 1000)
     if (save) remember('off')
   },
+  /** L'écran d'entrée a été cliqué : on lance et on le retire. */
+  enter() { set({ gate: false }); document.documentElement.classList.remove('gated'); dispatchEvent(new Event('x_x:enter')); if (!wantsOff()) player.play(false) },
   toggle() { if (state.on) player.stop(); else player.play() },
   /** Niveaux 0..1 répartis sur n barres (graves à gauche), ou null sans analyseur. */
   levels(n: number, out: number[]) {
@@ -82,9 +84,24 @@ if (config.audio && typeof window !== 'undefined') {
   const first = (e: Event) => {
     evs.forEach((n) => removeEventListener(n, first, true))
     if ((e.target as Element | null)?.closest?.('[data-sound]')) return // ces boutons gèrent eux-mêmes
+    if (state.on) { graph(); ctx?.resume(); return } // déjà lancé tout seul : on branche juste les barres
     if (!wantsOff()) player.play(false)
   }
   evs.forEach((n) => addEventListener(n, first, true))
+
+  // Dès l'arrivée : on essaie de lancer tout de suite (certains navigateurs
+  // l'acceptent, surtout pour un visiteur qui revient). S'il refuse, l'écran
+  // d'entrée apparaît : un clic, et la musique part avec l'intro.
+  if (!wantsOff()) {
+    set({ gate: true }); document.documentElement.classList.add('gated')
+    el.volume = 0
+    el.play().then(() => {
+      set({ on: true, gate: false }); document.documentElement.classList.remove('gated'); dispatchEvent(new Event('x_x:enter'))
+      const t0 = performance.now()
+      const up = (t: number) => { if (!el || ctx) return; const k = Math.min(1, Math.max(0, (t - t0) / (FADE * 1000))); el.volume = config.volume * k; if (k < 1) requestAnimationFrame(up) }
+      requestAnimationFrame(up)
+    }).catch(() => { /* bloqué : l'écran d'entrée reste */ })
+  }
   document.addEventListener('visibilitychange', () => {
     if (!el) return
     if (document.hidden) el.pause(); else if (state.on) el.play().catch(() => {})

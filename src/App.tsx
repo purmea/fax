@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import Sound from '@/components/Sound'
+import Gate from '@/components/Gate'
 import { SmoothCursor } from '@/components/ui/smooth-cursor'
 import Film from '@/components/Film'
 import Intro, { Outro } from '@/sections/Intro'
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <>
       <Film />
+      <Gate />
       {fine && <SmoothCursor />}
 
       <header className="top">

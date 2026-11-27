@@ -62,7 +62,11 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
     let anim: ReturnType<typeof animate> | undefined
     document.fonts.ready.then(() => {
       refit()
-      if (mode === 'intro' && !reduce) anim = animate(texts, { y: [BASE + SIZE * 1.1, BASE], opacity: [0, 1], duration: 1400, delay: stagger(110, { start: 250 }), ease: 'outExpo' })
+      if (mode !== 'intro' || reduce) return
+      const rise = () => { anim = animate(texts, { y: [BASE + SIZE * 1.1, BASE], opacity: [0, 1], duration: 1400, delay: stagger(110, { start: 250 }), ease: 'outExpo' }) }
+      // Derrière l'écran d'entrée : les lettres attendent le clic pour monter.
+      if (document.documentElement.classList.contains('gated')) { texts.forEach((t) => t.setAttribute('opacity', '0')); addEventListener('x_x:enter', rise, { once: true }) }
+      else rise()
     })
     addEventListener('resize', refit)
     addEventListener('scroll', onScroll, { passive: true })

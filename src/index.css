@@ -175,6 +175,17 @@ a.dc-act:hover { background: var(--hair); }
 .skel--name { width: 260px; height: 44px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+/* L'écran d'entrée (si le navigateur bloque le son) */
+.gate { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; border: 0; padding: 0; background: var(--plate); color: var(--fg); font: inherit; cursor: pointer; }
+.gate:focus-visible { outline: none; }
+.gate__name { font-weight: 900; font-stretch: 125%; font-size: clamp(56px, 12vw, 160px); letter-spacing: -0.05em; line-height: 1; }
+.gate__hint { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); animation: blink 2.2s ease-in-out infinite; }
+.snd__bars.is-live i { animation: eq 1s ease-in-out infinite; height: 12px; }
+.snd__bars.is-live i:nth-child(2) { animation-duration: .8s; animation-delay: -.3s; }
+.snd__bars.is-live i:nth-child(3) { animation-duration: 1.15s; animation-delay: -.6s; }
+.snd__bars.is-live i:nth-child(4) { animation-duration: .9s; animation-delay: -.15s; }
+@keyframes blink { 50% { opacity: .45; } }
+
 /* Now playing : barres d'égaliseur découpées dans le bandeau */
 .np__band { position: relative; overflow: hidden; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(180px, 34vw, 420px); background: var(--plate); }
 .np__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.1) brightness(1.05); }
