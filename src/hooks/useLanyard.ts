@@ -70,8 +70,8 @@ export function useLanyard(id: string, saved?: Presence): LanyardState {
           // Le socket ne passe pas : on vérifie au moins une fois par l'API classique.
           fetch(`https://api.lanyard.rest/v1/users/${id}`).then((r) => r.json()).then((j) => {
             if (j.success) setState({ kind: 'live', data: j.data })
-            else setState((st) => st.kind === 'live' ? st : { kind: 'error', message: 'Lanyard ne te voit pas encore : rejoins discord.gg/lanyard avec ce compte.' })
-          }).catch(() => setState((st) => st.kind === 'live' ? st : { kind: 'error', message: 'Connexion impossible à Lanyard pour le moment.' }))
+            else setState((st) => st.kind === 'live' ? st : { kind: 'error', message: 'Lanyard can’t see this account yet: join discord.gg/lanyard with it.' })
+          }).catch(() => setState((st) => st.kind === 'live' ? st : { kind: 'error', message: 'Can’t reach Lanyard right now.' }))
         }
         retry = setTimeout(connect, Math.min(30000, 1000 * 2 ** tries))
       }
@@ -102,8 +102,8 @@ export const memberSince = (id: string) => new Date(Number((BigInt(id) >> 22n) +
 
 /** Badges officiels lisibles dans public_flags. */
 export const FLAG_BADGES: [number, string][] = [
-  [1, 'Équipe Discord'], [2, 'Propriétaire de serveur partenaire'], [4, 'Événements HypeSquad'],
-  [8, 'Chasseur de bugs'], [64, 'HypeSquad Bravery'], [128, 'HypeSquad Brilliance'], [256, 'HypeSquad Balance'],
-  [512, 'Soutien de la première heure'], [16384, 'Chasseur de bugs d’or'], [131072, 'Développeur de bot vérifié'],
-  [262144, 'Ancien modérateur'], [4194304, 'Développeur actif'],
+  [1, 'Discord Staff'], [2, 'Partnered Server Owner'], [4, 'HypeSquad Events'],
+  [8, 'Bug Hunter'], [64, 'HypeSquad Bravery'], [128, 'HypeSquad Brilliance'], [256, 'HypeSquad Balance'],
+  [512, 'Early Supporter'], [16384, 'Golden Bug Hunter'], [131072, 'Early Verified Bot Developer'],
+  [262144, 'Moderator Programs Alumni'], [4194304, 'Active Developer'],
 ]

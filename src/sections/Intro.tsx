@@ -86,7 +86,7 @@ export default function Intro() {
         <h1 className="sr-only">{config.name}</h1>
         <div ref={line} className="intro__line">
           <DiaTextReveal text={config.tagline} className="intro__tagline" delay={1.1} duration={1.6} />
-          <span className="intro__hint" aria-hidden="true"><i />défiler</span>
+          <span className="intro__hint" aria-hidden="true"><i />scroll</span>
         </div>
       </div>
     </section>

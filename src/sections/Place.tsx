@@ -8,15 +8,15 @@ export default function Place({ dark }: { dark: boolean }) {
   const now = useNow(1000)
   const { place } = config
   const d = new Date(now)
-  const time = d.toLocaleTimeString('fr-FR', { timeZone: place.tz, hour: '2-digit', minute: '2-digit' })
-  const sec = new Intl.DateTimeFormat('fr-FR', { timeZone: place.tz, second: '2-digit' }).format(d).padStart(2, '0')
-  const date = d.toLocaleDateString('fr-FR', { timeZone: place.tz, weekday: 'long', day: 'numeric', month: 'long' })
+  const time = d.toLocaleTimeString('en-GB', { timeZone: place.tz, hour: '2-digit', minute: '2-digit' })
+  const sec = new Intl.DateTimeFormat('en-GB', { timeZone: place.tz, second: '2-digit' }).format(d).padStart(2, '0')
+  const date = d.toLocaleDateString('en-US', { timeZone: place.tz, weekday: 'long', month: 'long', day: 'numeric' })
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: place.tz, hour: '2-digit', hourCycle: 'h23' }).format(d))
-  const mood = hour < 7 ? 'Il fait nuit chez moi, je dors sûrement.' : hour < 12 ? 'C’est le matin chez moi.' : hour < 19 ? 'C’est l’après-midi chez moi.' : 'C’est le soir chez moi.'
+  const mood = hour < 7 ? 'It’s night here, I’m probably asleep.' : hour < 12 ? 'It’s morning here.' : hour < 19 ? 'It’s afternoon here.' : 'It’s evening here.'
   const diff = useMemo(() => {
     const at = (tz?: string) => new Date(new Date().toLocaleString('en-US', tz ? { timeZone: tz } : {})).getTime()
     const h = Math.round((at(place.tz) - at()) / 3600000)
-    return h === 0 ? 'Même heure que toi.' : `${Math.abs(h)} h de ${h > 0 ? 'plus' : 'moins'} que toi.`
+    return h === 0 ? 'Same time as you.' : `${Math.abs(h)} h ${h > 0 ? 'ahead of' : 'behind'} you.`
   }, [place.tz])
 
   const globe = useMemo(() => ({

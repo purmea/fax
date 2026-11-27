@@ -1,8 +1,8 @@
 # fax
 
-Site perso : un clip qui se voit à travers les lettres, puis mon profil Discord **en direct**, le cours de mon coin **en direct**, mes langages et l’heure chez moi.
+A personal site: a clip seen through the letters, then my Discord profile **live**, live crypto prices, my languages and the time where I am.
 
-## Lancer
+## Run
 
 ```bash
 npm install
@@ -12,51 +12,51 @@ npm install
 npm run dev
 ```
 
-Le site affiche d’abord le dernier profil et les derniers cours enregistrés (`src/data/`), puis passe en direct dès que Lanyard et CoinGecko répondent. Pour rafraîchir les cours enregistrés : `npm run snapshot`.
+The site first shows the last saved profile and prices (`src/data/`), then switches to live data as soon as Lanyard and CoinGecko answer. To refresh the saved prices: `npm run snapshot`.
 
-## Tout se règle dans `src/config.ts`
+## Everything is set in `src/config.ts`
 
-| Réglage | Ce que c’est |
+| Setting | What it is |
 | --- | --- |
-| `clip` | ton clip de fond : mets le fichier dans `public/` (ex. `public/clip.mp4`) et écris `'/clip.mp4'` |
-| `discordId` | ton identifiant Discord (voir plus bas) |
-| `discordInvite` | facultatif, le lien de ton serveur |
-| `coins`, `currency` | les cryptos affichées (ids CoinGecko : `bitcoin`, `ethereum`, `solana`…) et la devise |
-| `place` | ta ville, ton fuseau horaire et ses coordonnées (globe + heure) |
-| `languages`, `stack` | tes langages préférés et les outils du nuage d’icônes |
-| `profile` | ce que Lanyard ne voit pas : pronoms, bio, badges (Orbes, Nitro…), photo de secours |
-| `links` | tes comptes (section « Connexions » et bas de page), vide = masqué |
+| `clip` | background clip: put the file in `public/` (e.g. `public/clip.mp4`) and write `'clip.mp4'` |
+| `discordId` | your Discord user ID (see below) |
+| `discordInvite` | optional, your server invite link |
+| `profile` | what Lanyard can't see: pronouns, bio, badges (Nitro…), fallback avatar |
+| `coins`, `currency` | the coins shown (CoinGecko ids: `bitcoin`, `ethereum`, `solana`…) and the currency |
+| `place` | your city, time zone and coordinates (globe + clock) |
+| `languages`, `stack` | your favourite languages and the tools in the icon cloud |
+| `links` | your accounts (Connections and footer), empty = hidden |
 
-### Profil Discord en direct
+### Live Discord profile
 
-Le profil passe par [Lanyard](https://github.com/Phineas/lanyard) : statut, statut perso, Spotify, jeux et apps, mis à jour à la seconde.
+The profile uses [Lanyard](https://github.com/Phineas/lanyard): status, custom status, Spotify, games and apps, updated every second.
 
-1. Rejoins le serveur Lanyard avec ton compte : https://discord.gg/lanyard
-2. Discord → Paramètres → Avancés → active le **Mode développeur**, puis clic droit sur ton nom → **Copier l’identifiant**.
-3. Colle-le dans `discordId`.
+1. Join the Lanyard server with your account: https://discord.gg/lanyard
+2. Discord → Settings → Advanced → turn on **Developer Mode**, then right-click your name → **Copy User ID**.
+3. Paste it into `discordId`.
 
-### Le cours
+### Prices
 
-Données publiques de CoinGecko, sans clé, rafraîchies chaque minute.
+Public CoinGecko data, no key needed, refreshed every minute.
 
-## Mettre en ligne (Vercel)
+## Deploy (Vercel)
 
-New Project → ce dépôt → Deploy. Vercel reconnaît Vite tout seul, rien d’autre à régler.
+New Project → this repo → Deploy. Vercel detects Vite on its own, nothing else to set.
 
-## Ce qui est utilisé
+## What's used
 
-- **motion** : bascules de statut, morceaux qui changent, sélecteur de période, courbe qui se dessine
-- **anime.js** : les lettres de l’intro qui montent une à une, le prix qui défile jusqu’à sa nouvelle valeur
-- **Magic UI** (`src/components/ui`) : `globe` (où je suis), `icon-cloud` (langages), `smooth-cursor` (sur ordinateur), `animated-theme-toggler` (sombre / clair), `dia-text-reveal` (la phrase de l’intro)
-- **simple-icons** pour les logos des langages
+- **motion**: status changes, track changes, coin selection, chart reveal
+- **anime.js**: intro letters rising one by one, price rolling to its new value
+- **Magic UI** (`src/components/ui`): `globe` (where I am), `icon-cloud` (languages), `smooth-cursor` (desktop), `animated-theme-toggler` (dark / light), `dia-text-reveal` (intro line)
+- **simple-icons** for language and coin logos
 
-Les composants Magic UI ont été copiés depuis le dépôt GitHub de Magic UI (le registre shadcn n’était pas joignable pendant la création). Pour les mettre à jour plus tard :
+The Magic UI components were copied from Magic UI's GitHub repo. To update them later:
 
 ```bash
 npx shadcn@latest add @magicui/globe @magicui/icon-cloud @magicui/smooth-cursor @magicui/animated-theme-toggler @magicui/dia-text-reveal
 ```
 
-Le kit Motion pour ton éditeur s’installe à part, dans un terminal (il pose des questions) :
+The Motion kit for your editor is installed separately, in a terminal (it asks questions):
 
 ```bash
 npx motion-ai

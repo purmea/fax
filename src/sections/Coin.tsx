@@ -12,9 +12,9 @@ import { COIN_LOGOS } from '@/coinLogos'
 
 const money = (v: number, cur: string) => {
   const d = v < 1 ? 4 : v < 100 ? 2 : 2
-  return v.toLocaleString('fr-FR', { style: 'currency', currency: cur.toUpperCase(), minimumFractionDigits: d, maximumFractionDigits: d })
+  return v.toLocaleString('en-US', { style: 'currency', currency: cur.toUpperCase(), minimumFractionDigits: d, maximumFractionDigits: d })
 }
-const pct = (c: number) => `${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(2).replace('.', ',')} %`
+const pct = (c: number) => `${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(2)}%`
 
 function Price({ value, cur }: { value: number; cur: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -62,12 +62,12 @@ function Big({ m, cur }: { m: Market; cur: string }) {
     <div className="coin__big">
       <div className="coin__id">
         <Mark m={m} size={48} />
-        <div><strong>{m.name}</strong><span>{m.symbol} en {cur.toUpperCase()}, sur 24 h</span></div>
+        <div><strong>{m.name}</strong><span>{m.symbol} in {cur.toUpperCase()}, last 24h</span></div>
       </div>
       <div className="coin__price">
         <p className="coin__value">{hover !== null ? money(m.series[hover], cur) : <Price value={m.price} cur={cur} />}</p>
         <p className={`coin__change ${up ? 'is-up' : 'is-down'}`}>
-          {hover !== null ? `il y a ${hours - hover} h` : `${pct(m.change)} sur 24 h`}
+          {hover !== null ? `${hours - hover} h ago` : `${pct(m.change)} in 24h`}
         </p>
       </div>
       <svg
@@ -75,7 +75,7 @@ function Big({ m, cur }: { m: Market; cur: string }) {
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Cours de ${m.name} sur 24 heures`}
+        aria-label={`${m.name} price over the last 24 hours`}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
           setHover(Math.max(0, Math.min(hours, Math.round(((e.clientX - r.left) / r.width) * hours))))
@@ -122,14 +122,14 @@ export default function Coin() {
   const [sel, setSel] = useState(config.coins[0])
 
   if (state.kind !== 'live') {
-    return <p className="coin__wait">{state.kind === 'error' ? 'Les cours ne répondent pas pour le moment. Nouvel essai dans une minute.' : 'Chargement des cours…'}</p>
+    return <p className="coin__wait">{state.kind === 'error' ? 'Prices are not responding right now. Trying again in a minute.' : 'Loading prices…'}</p>
   }
   const big = state.data.find((m) => m.id === sel) ?? state.data[0]
 
   return (
     <div className="coin">
       <Big m={big} cur={cur} />
-      <ul className="coins" aria-label="Autres cours">
+      <ul className="coins" aria-label="Other coins">
         {state.data.map((m) => {
           const on = m.id === big.id
           return (
@@ -147,8 +147,8 @@ export default function Coin() {
       </ul>
       <p className="coin__src">
         {state.snapshot
-          ? <>Cours CoinGecko du {new Date(state.updated).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</>
-          : <>Cours CoinGecko en direct, mis à jour à {new Date(state.updated).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.</>}
+          ? <>CoinGecko prices as of {new Date(state.updated).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.</>
+          : <>Live CoinGecko prices, updated at {new Date(state.updated).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.</>}
       </p>
     </div>
   )

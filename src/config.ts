@@ -1,54 +1,54 @@
 import { siTypescript, siPython, siRust, siLua, siReact, siNodedotjs, siVite, siTailwindcss, siGit, siGithub, siLinux, siDocker, siFigma, siNeovim, siJavascript, siHtml5, siCss, siPostgresql, siSupabase, siVercel, siBun, siCplusplus } from 'simple-icons'
 
 // ─────────────────────────────────────────────────────────────────────────
-//  Tout ce qui te concerne se règle ici.
+//  Everything about you is set here.
 // ─────────────────────────────────────────────────────────────────────────
 
 export const config = {
   name: 'fax',
-  tagline: 'un coin d’internet, rien de plus.',
+  tagline: 'a corner of the internet, nothing more.',
 
-  // Le clip de fond : mets ton fichier dans /public (ex. public/clip.mp4) et écris '/clip.mp4'.
-  // Laisse null pour le faux film de nuit.
+  // Background clip: put the file in /public (e.g. public/clip.mp4) and write 'clip.mp4'.
+  // Set to null for the generated night film.
   clip: 'clip.mp4' as string | null,
 
-  // Ton profil Discord en direct (via Lanyard) :
-  //  1. rejoins le serveur Lanyard : https://discord.gg/lanyard (obligatoire, c'est gratuit)
-  //  2. Discord → Paramètres → Avancés → Mode développeur, puis clic droit sur toi → « Copier l'identifiant »
-  //  3. colle l'identifiant ici (une suite de chiffres)
+  // Live Discord profile (via Lanyard):
+  //  1. join the Lanyard server: https://discord.gg/lanyard (required, it's free)
+  //  2. Discord → Settings → Advanced → Developer Mode, then right-click yourself → "Copy User ID"
+  //  3. paste the ID here (a string of digits)
   discordId: '725448887564894218',
-  discordInvite: '', // facultatif : ton lien d'invitation (ex. https://discord.gg/xxxx)
+  discordInvite: '', // optional: your invite link (e.g. https://discord.gg/xxxx)
 
-  // Ce que Lanyard ne voit pas, à remplir à la main (comme sur ton profil Discord) :
+  // What Lanyard can't see, filled in by hand (as on your Discord profile):
   profile: {
     pronouns: '',
-    bio: '', // vide : la ligne « Bio » est masquée
-    // Badges affichés à côté du pseudo (image dans public/discord/). Les badges
-    // « officiels » (développeur actif, HypeSquad…) sont ajoutés tout seuls par Lanyard.
-    badges: [{ label: 'Abonné Nitro depuis 1 mois (bronze)', image: 'discord/nitro-bronze.svg' }],
-    // Image de secours si la photo Discord ne charge pas
+    bio: '', // empty: the Bio section is hidden
+    // Badges shown next to the username (images in public/discord/). Official
+    // badges (Active Developer, HypeSquad…) are added automatically from Lanyard.
+    badges: [{ label: 'Subscriber since 1 month (Nitro Bronze)', image: 'discord/nitro-bronze.svg' }],
+    // Fallback image if the Discord avatar fails to load
     avatarFallback: 'discord/avatar.png',
   },
 
-  // Les cours en direct (CoinGecko). Le premier est affiché en grand au départ.
-  // Chaque id est celui de l'adresse coingecko.com/fr/pi%C3%A8ces/<id>.
+  // Live prices (CoinGecko). The first one is shown large at load.
+  // Each id is the one in the URL coingecko.com/en/coins/<id>.
   coins: ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'dogecoin', 'cardano', 'monero', 'the-open-network', 'avalanche-2'],
   currency: 'eur',
 
-  // Où tu es (pour le globe et l'heure)
+  // Where you are (for the globe and the clock)
   place: { city: 'Paris', tz: 'Europe/Paris', lat: 48.8566, lon: 2.3522 },
 
-  // Tes langages préférés : nom affiché, icône (importée de simple-icons en haut du fichier), une note courte
+  // Favourite languages: display name, icon (imported from simple-icons at the top), a short note
   languages: [
-    { name: 'TypeScript', icon: siTypescript, note: 'tous les jours' },
-    { name: 'Python', icon: siPython, note: 'pour tout automatiser' },
-    { name: 'Rust', icon: siRust, note: 'en apprentissage' },
-    { name: 'Lua', icon: siLua, note: 'les vieux scripts' },
+    { name: 'TypeScript', icon: siTypescript, note: 'every day' },
+    { name: 'Python', icon: siPython, note: 'to automate everything' },
+    { name: 'Rust', icon: siRust, note: 'still learning' },
+    { name: 'Lua', icon: siLua, note: 'old scripts' },
   ],
-  // Les autres outils qui tournent dans le nuage d'icônes
+  // Other tools spinning in the icon cloud
   stack: [siReact, siNodedotjs, siVite, siTailwindcss, siGit, siGithub, siLinux, siDocker, siFigma, siNeovim, siJavascript, siHtml5, siCss, siPostgresql, siSupabase, siVercel, siBun, siCplusplus],
 
-  // Tes comptes (affichés dans « Connexions » et en bas de page). Vide : rien n'est affiché.
-  // Exemple : { label: 'Instagram', href: 'https://instagram.com/ton_pseudo', handle: '@ton_pseudo' },
+  // Your accounts (shown under Connections and in the footer). Empty: nothing is shown.
+  // Example: { label: 'Instagram', href: 'https://instagram.com/your_name', handle: '@your_name' },
   links: [] as { label: string; href: string; handle: string }[],
 }

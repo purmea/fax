@@ -1,5 +1,5 @@
-// Enregistre un instantané des cours (CoinGecko) dans src/data/markets.json.
-// Le site l'affiche tout de suite, puis le remplace par le direct.
+// Saves a snapshot of prices (CoinGecko) to src/data/markets.json.
+// The site shows it instantly, then swaps in live prices.
 //   npm run snapshot
 import { readFile, writeFile } from 'node:fs/promises'
 
@@ -8,12 +8,12 @@ const ids = JSON.parse(cfg.match(/coins:\s*(\[[^\]]*\])/)[1].replace(/'/g, '"'))
 const currency = cfg.match(/currency:\s*'(\w+)'/)[1]
 const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency}&ids=${ids.join(',')}&sparkline=true&price_change_percentage=24h`
 const rows = await (await fetch(url)).json()
-// La sparkline est en dollars : vrai taux dollar → devise.
+// The sparkline is in USD: convert with the real USD → currency rate.
 const rates = (await (await fetch('https://api.coingecko.com/api/v3/exchange_rates')).json()).rates
 const k = currency === 'usd' ? 1 : rates[currency].value / rates.usd.value
-if (!Array.isArray(rows) || !rows.length) throw new Error('CoinGecko n’a rien renvoyé')
+if (!Array.isArray(rows) || !rows.length) throw new Error('CoinGecko returned nothing')
 const byId = new Map(rows.map((x) => [x.id, x]))
-// 24 points horaires convertis, puis le prix actuel en dernier point.
+// 24 converted hourly points, then the current price as the last point.
 const data = ids.map((id) => byId.get(id)).filter(Boolean).map((x) => ({
   id: x.id, symbol: x.symbol.toUpperCase(), name: x.name,
   price: x.current_price, change: x.price_change_percentage_24h ?? 0,
@@ -21,4 +21,4 @@ const data = ids.map((id) => byId.get(id)).filter(Boolean).map((x) => ({
 }))
 const updated = Math.max(...rows.map((x) => Date.parse(x.last_updated)))
 await writeFile(new URL('../src/data/markets.json', import.meta.url), JSON.stringify({ updated, currency, data }, null, 1) + '\n')
-console.log(`${data.length} cours enregistrés (${new Date(updated).toISOString()})`)
+console.log(`${data.length} prices saved (${new Date(updated).toISOString()})`)
