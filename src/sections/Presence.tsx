@@ -112,7 +112,8 @@ export default function Presence() {
   return (
     <article className="pf" aria-label="Discord profile">
       <div className="pf__head">
-        <Avatar u={u} status={p.discord_status} />
+        {/* key : nouvelle photo sur Discord → l'image se recharge (sinon elle garde la première affichée) */}
+        <Avatar key={u.avatar ?? 'none'} u={u} status={p.discord_status} />
 
         <div className="pf__id">
           <h3 className="pf__name">
