@@ -4,6 +4,8 @@ import { config } from '@/config'
 import { FLAG_BADGES, assetUrl, avatarUrl, memberSince, useLanyard, type Activity, type Presence as P } from '@/hooks/useLanyard'
 import { clock, useNow } from '@/hooks/useNow'
 import saved from '@/data/presence.json'
+import ClipText from '@/components/ClipText'
+import glyphs from '@/data/glyphs.json'
 
 // Mon profil Discord, en direct, en une ligne épurée : photo et pastille de
 // statut, nom en grand avec les badges, puis statut · pseudo · date d'arrivée.
@@ -79,6 +81,7 @@ export default function Presence() {
   const state = useLanyard(config.discordId, saved as unknown as P)
   const now = useNow(1000)
   const [copied, setCopied] = useState(false)
+  const [hot, setHot] = useState(false)
 
   if (state.kind === 'setup') return <Setup />
   if (state.kind !== 'live') {
@@ -97,44 +100,54 @@ export default function Presence() {
   const games = p.activities.filter((a) => a.type !== 4 && a.type !== 2)
   const flags = FLAG_BADGES.filter(([bit]) => ((u.public_flags ?? 0) & bit) === bit)
   const tag = u.primary_guild?.identity_enabled !== false && u.primary_guild?.tag ? u.primary_guild : null
-  const since = memberSince(u.id).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+  const joined = memberSince(u.id)
+  const since = joined.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+  const years = Math.floor((Date.now() - joined.getTime()) / (365.25 * 864e5))
+  const devices = [
+    p.active_on_discord_desktop && { k: 'desktop', label: 'Desktop', d: 'M3 5h18v11H3zM8 20h8M12 16v4' },
+    p.active_on_discord_mobile && { k: 'mobile', label: 'Mobile', d: 'M7 2.5h10v19H7zM11 18.5h2' },
+    p.active_on_discord_web && { k: 'web', label: 'Web', d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9z' },
+  ].filter(Boolean) as { k: string; label: string; d: string }[]
   const doing = (p.listening_to_spotify && p.spotify) || games.length > 0
   const copy = async () => {
     try { await navigator.clipboard.writeText(u.username); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch { /* presse-papiers refusé */ }
   }
 
   const name = u.global_name || u.display_name || u.username
+  // le nom en contours de la police (clip dedans au survol), si toutes ses lettres y sont
+  const drawable = [...name].every((c) => c in glyphs.glyphs)
   const badges = [
     ...flags.map(([bit, label]) => <span key={bit} className="pf__badge pf__badge--flag" title={label}>{label.slice(0, 1)}</span>),
     ...profile.badges.map((b) => <span key={b.label} className="pf__badge" title={b.label}><img src={b.image} alt={b.label} /></span>),
   ]
 
   return (
-    <article className="pf" aria-label="Discord profile">
+    <article className={`pf pf--${p.discord_status}`} aria-label="Discord profile" onPointerEnter={() => setHot(true)} onPointerLeave={() => setHot(false)}>
       <div className="pf__head">
         {/* key : nouvelle photo sur Discord → l'image se recharge (sinon elle garde la première affichée) */}
         <Avatar key={u.avatar ?? 'none'} u={u} status={p.discord_status} />
 
         <div className="pf__id">
           <h3 className="pf__name">
-            <span>{name}</span>
+            {drawable ? <span className="pf__nm"><ClipText text={name} active={hot} /></span> : <span>{name}</span>}
             {badges.length > 0 && <span className="pf__badges" aria-label="Badges">{badges}</span>}
           </h3>
           <p className="pf__meta" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={p.discord_status} {...swap} className={`pf__status pf__status--${p.discord_status}`}><i />{STATUS[p.discord_status].label}</motion.span>
+              <motion.span key={p.discord_status} {...swap} className={`pf__pill pf__status pf__status--${p.discord_status}`}><i />{STATUS[p.discord_status].label}</motion.span>
             </AnimatePresence>
-            <span className="pf__sep" />
-            <span>@{u.username}</span>
-            {profile.pronouns && <><span className="pf__sep" /><span>{profile.pronouns}</span></>}
+            <span className="pf__pill">@{u.username}</span>
+            {profile.pronouns && <span className="pf__pill">{profile.pronouns}</span>}
             {tag && (
-              <span className="pf__tag" title="Server tag">
+              <span className="pf__pill pf__tag" title="Server tag">
                 {tag.badge && tag.identity_guild_id && <img src={`https://cdn.discordapp.com/guild-tag-badges/${tag.identity_guild_id}/${tag.badge}.png?size=32`} alt="" />}
                 {tag.tag}
               </span>
             )}
-            <span className="pf__sep" />
-            <span>since {since}</span>
+            <span className="pf__pill" title={`Joined ${since}`}>{years >= 1 ? `${years} year${years > 1 ? 's' : ''} on Discord` : `since ${since}`}</span>
+            {p.discord_status !== 'offline' && devices.map((x) => (
+              <span key={x.k} className="pf__pill pf__dev" title={`On ${x.label}`} aria-label={`On ${x.label}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.d} /></svg></span>
+            ))}
           </p>
           <AnimatePresence initial={false}>
             {custom?.state && (
