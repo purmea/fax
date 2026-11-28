@@ -6,6 +6,7 @@ import Film from '@/components/Film'
 import Intro, { Outro } from '@/sections/Intro'
 import Presence from '@/sections/Presence'
 import Stack from '@/sections/Stack'
+import HereNow from '@/sections/HereNow'
 import Place from '@/sections/Place'
 import Elsewhere from '@/sections/Elsewhere'
 import { config } from '@/config'
@@ -44,6 +45,8 @@ export default function App() {
           <h2 id="h-presence" className="chapter__title">Right now</h2>
           <Presence />
         </section>
+
+        <HereNow />
 
         <section className="chapter" aria-labelledby="h-stack">
           <h2 id="h-stack" className="chapter__title">What I write</h2>
