@@ -299,6 +299,9 @@ a.dc-act:hover { background: var(--hair); }
 .ix__handle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: translate(-6px, 6px); opacity: 0; transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s; }
 .ix__row:hover .ix__handle svg, .ix__row:focus-visible .ix__handle svg { transform: none; opacity: 1; }
 .ix__row:focus-visible { outline: none; }
+/* Survol d'un lien : le voile se lève, le clip derrière s'éclaire. */
+.film-veil { transition: opacity .6s ease; }
+html:has(.ix__row:hover) .film-veil, html:has(.ix__row:focus-visible) .film-veil { opacity: .15; }
 @media (max-width: 600px) { .ix__row { grid-template-columns: 28px minmax(0, 1fr); } .ix__handle { grid-column: 2; } }
 .place__mood { margin: 8px 0 0; color: var(--fg-2); max-width: 40ch; }
 .place__globe { position: relative; width: 100%; max-width: 600px; aspect-ratio: 1 / 1; margin-inline: auto; }
