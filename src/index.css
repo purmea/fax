@@ -262,7 +262,7 @@ a.dc-act:hover { background: var(--hair); }
 
 /* D'où j'écris */
 .place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
-.place__time { margin: 0; display: flex; align-items: baseline; gap: 10px; font-weight: 800; font-stretch: 125%; font-size: clamp(72px, 12vw, 180px); line-height: .85; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.place__time { margin: 0; display: flex; align-items: baseline; gap: 10px; font-weight: 800; font-stretch: 125%; font-size: clamp(72px, 12vw, 150px); line-height: .85; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
 .place__digits { color: transparent; -webkit-background-clip: text; background-clip: text; transition: background-image 2s; padding-right: .04em; }
 .place__time small { font-size: .28em; color: var(--fg-3); letter-spacing: -0.02em; }
 .place__date { margin: 18px 0 0; font-size: 19px; text-transform: none; }
