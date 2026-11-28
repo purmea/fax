@@ -54,5 +54,7 @@ export const config = {
 
   // Your accounts (shown under Connections and in the footer). Empty: nothing is shown.
   // Example: { label: 'Instagram', href: 'https://instagram.com/your_name', handle: '@your_name' },
+  // Index of links near the end of the page (big rows; hovering fills them with a frame of the clip).
+  // Discord is added automatically from discordId.
   links: [] as { label: string; href: string; handle: string }[],
 }

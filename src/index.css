@@ -264,6 +264,7 @@ a.dc-act:hover { background: var(--hair); }
 /* D'où j'écris */
 .place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
 .place__time { margin: 0; display: flex; align-items: baseline; gap: 10px; font-weight: 800; font-stretch: 125%; font-size: clamp(72px, 12vw, 180px); line-height: .85; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.place__digits { color: transparent; -webkit-background-clip: text; background-clip: text; transition: background-image 2s; padding-right: .04em; }
 .place__time small { font-size: .28em; color: var(--fg-3); letter-spacing: -0.02em; }
 .place__date { margin: 18px 0 0; font-size: 19px; text-transform: none; }
 .place__date::first-letter { text-transform: uppercase; }
@@ -287,9 +288,23 @@ a.dc-act:hover { background: var(--hair); }
 @keyframes wx-snow { from { transform: translate(0, -3px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(1.5px, 6px); opacity: 0; } }
 @keyframes wx-flash { 0%, 80% { opacity: 0; } 82%, 86% { opacity: 1; } 84% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .wx * { animation: none !important; } }
+.ix { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+.ix li { border-bottom: 1px solid var(--hair); }
+.ix__row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 18px 0; text-decoration: none; color: var(--fg); }
+.ix__num { font-size: 13px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.ix__label { position: relative; font-weight: 900; font-stretch: 125%; font-size: clamp(44px, 9vw, 132px); line-height: .9; letter-spacing: -0.055em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: .06em; }
+.ix__label::after { content: attr(data-text); position: absolute; inset: 0; color: transparent; background: var(--frame) center 30% / cover; -webkit-background-clip: text; background-clip: text; opacity: 0; transition: opacity .45s ease, background-position 6s ease-out; }
+.ix__row:hover .ix__label::after, .ix__row:focus-visible .ix__label::after { opacity: 1; background-position: center 60%; }
+.ix__handle { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: var(--fg-2); }
+.ix__handle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: translate(-6px, 6px); opacity: 0; transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s; }
+.ix__row:hover .ix__handle svg, .ix__row:focus-visible .ix__handle svg { transform: none; opacity: 1; }
+.ix__row:focus-visible { outline: none; }
+@media (max-width: 600px) { .ix__row { grid-template-columns: 28px minmax(0, 1fr); } .ix__handle { grid-column: 2; } }
 .place__mood { margin: 8px 0 0; color: var(--fg-2); max-width: 40ch; }
-.place__globe { position: relative; aspect-ratio: 1; max-width: 100%; }
-.place__canvas { position: absolute; inset: 0; }
+.place__globe { position: relative; width: 100%; max-width: 600px; aspect-ratio: 1 / 1; margin-inline: auto; }
+/* Taille du globe fixée ici : Safari étirait le canevas (inset + aspect-ratio + contain combinés). */
+.place__canvas { position: absolute !important; top: 0; left: 0; width: 100% !important; height: 100% !important; max-width: none !important; aspect-ratio: auto !important; margin: 0 !important; }
+.place__canvas canvas { display: block; width: 100% !important; height: 100% !important; contain: none !important; }
 
 /* Fin : l'intro à l'envers */
 .end { position: relative; z-index: 10; margin-top: 14vh; }

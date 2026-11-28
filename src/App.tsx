@@ -8,6 +8,7 @@ import Presence from '@/sections/Presence'
 import Stack from '@/sections/Stack'
 import NowPlaying from '@/sections/NowPlaying'
 import Place from '@/sections/Place'
+import Elsewhere from '@/sections/Elsewhere'
 import { config } from '@/config'
 import { useSmoothScroll } from '@/hooks/useSmoothScroll'
 
@@ -61,17 +62,17 @@ export default function App() {
           <h2 id="h-place" className="chapter__title">Where I write from</h2>
           <Place dark={dark} />
         </section>
+
+        <section className="chapter" aria-labelledby="h-elsewhere">
+          <h2 id="h-elsewhere" className="chapter__title">Elsewhere</h2>
+          <Elsewhere />
+        </section>
       </main>
 
       <footer className="end">
         {/* La fin : l'intro à l'envers, on recule hors du film jusqu'au nom. */}
         <Outro>
           <p className="end__fine">© {new Date().getFullYear()} {config.name}</p>
-          {config.links.length > 0 && <nav className="end__links" aria-label="Elsewhere">
-            {config.links.map((l) => (
-              <a key={l.label} href={l.href} target="_blank" rel="noreferrer"><span>{l.label}</span><small>{l.handle}</small></a>
-            ))}
-          </nav>}
           <a href="#top" className="end__top">Back to top</a>
         </Outro>
       </footer>

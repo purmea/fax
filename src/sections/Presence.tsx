@@ -171,11 +171,6 @@ export default function Presence() {
         )}
       </AnimatePresence>
 
-      {config.links.length > 0 && (
-        <nav className="pf__links" aria-label="Connections">
-          {config.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}<small>{l.handle}</small></a>)}
-        </nav>
-      )}
     </article>
   )
 }

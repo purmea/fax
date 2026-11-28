@@ -4,6 +4,7 @@ import { config } from '@/config'
 import { useNow } from '@/hooks/useNow'
 import { useWeather } from '@/hooks/useWeather'
 import WeatherIcon from '@/components/WeatherIcon'
+import { skyGradient } from '@/sky'
 import { AnimatePresence, motion } from 'motion/react'
 
 // Où je suis, et quelle heure il est chez moi (globe Magic UI / cobe).
@@ -11,6 +12,8 @@ export default function Place({ dark }: { dark: boolean }) {
   const now = useNow(1000)
   const { place } = config
   const w = useWeather(place.lat, place.lon, place.tz)
+  // L'heure prend la couleur du ciel de Paris à cet instant (nuit, aube, jour, crépuscule).
+  const sky = skyGradient(now, place.lat, place.lon, dark)
   const d = new Date(now)
   const time = d.toLocaleTimeString('en-GB', { timeZone: place.tz, hour: '2-digit', minute: '2-digit' })
   const sec = new Intl.DateTimeFormat('en-GB', { timeZone: place.tz, second: '2-digit' }).format(d).padStart(2, '0')
@@ -36,7 +39,7 @@ export default function Place({ dark }: { dark: boolean }) {
   return (
     <div className="place">
       <div className="place__text">
-        <p className="place__time"><span>{time}</span><small>{sec}</small></p>
+        <p className="place__time" data-phase={sky.phase}><span className="place__digits" style={{ backgroundImage: sky.image }}>{time}</span><small>{sec}</small></p>
         <p className="place__date">{date}, {place.city}</p>
         <AnimatePresence>
           {w && (
