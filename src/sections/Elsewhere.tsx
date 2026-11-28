@@ -7,7 +7,7 @@ import ClipText from '@/components/ClipText'
 // flèche apparaît.
 export default function Elsewhere() {
   const links = [
-    ...(config.discordId ? [{ label: 'Discord', href: `https://discord.com/users/${config.discordId}`, handle: 'profile' }] : []),
+    ...(config.discordId ? [{ label: 'Discord', href: `https://discord.com/users/${config.discordId}`, handle: 'qb_f' }] : []),
     ...config.links,
   ]
   const [hot, setHot] = useState<number | null>(null)
