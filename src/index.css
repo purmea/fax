@@ -184,11 +184,9 @@ a.dc-act:hover { background: var(--hair); }
 .pf__dev svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pf__nm { display: block; min-width: 0; font-size: inherit; }
 /* anneau de statut autour de la photo ; il tourne quand je suis en ligne */
-.pf .dc-avatar::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--ring, var(--hair)); transition: border-color .6s; }
-.pf--online { --ring: var(--online); } .pf--idle { --ring: var(--idle); } .pf--dnd { --ring: var(--dnd); }
 .pf--online .pf__status i { animation: pf-pulse 2s ease-in-out infinite; }
 @keyframes pf-pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--online) 0%, transparent); } 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--online) 55%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .pf .dc-avatar::before, .pf__status i { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pf__status i { animation: none !important; } }
 .pf__status { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; }
 .pf__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--offline); }
 .pf__status--online i { background: var(--online); }
