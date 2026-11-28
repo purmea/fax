@@ -3,7 +3,6 @@ import { animate, stagger } from 'animejs'
 import { DiaTextReveal } from '@/components/ui/dia-text-reveal'
 import { config } from '@/config'
 import glyphs from '@/data/glyphs.json'
-import MiniPlayer from '@/components/MiniPlayer'
 
 // Les lettres-fenêtres : un écran plein (couleur du thème) percé par le nom,
 // le film se voit à travers. Les lettres sont des contours fixes tirés de la
@@ -128,7 +127,6 @@ export default function Intro() {
       <h1 className="sr-only">{config.name}</h1>
       <Letters mode="intro">
         <DiaTextReveal text={config.tagline} className="intro__tagline" delay={1.1} duration={1.6} />
-        {config.audio && <MiniPlayer />}
         <span className="intro__hint" aria-hidden="true"><i />scroll</span>
       </Letters>
     </>
