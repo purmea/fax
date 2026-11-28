@@ -3,7 +3,7 @@ import { animate, stagger } from 'animejs'
 import { DiaTextReveal } from '@/components/ui/dia-text-reveal'
 import { config } from '@/config'
 import glyphs from '@/data/glyphs.json'
-import { player } from '@/audio'
+import MiniPlayer from '@/components/MiniPlayer'
 
 // Les lettres-fenêtres : un écran plein (couleur du thème) percé par le nom,
 // le film se voit à travers. Les lettres sont des contours fixes tirés de la
@@ -34,13 +34,8 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
     const em = SIZE / glyphs.upm
     const rise = paths.map(() => ({ dy: 0, op: 1 }))
     const xs: number[] = []
-    // beat : 0..1, battement sur les basses. Chaque lettre grossit autour de son centre.
-    let beat = 0
-    const XH = 528 // hauteur d'x de la police, en unités de glyphe
     const place = () => paths.forEach((p, i) => {
-      const adv = G[letters[i]]?.adv ?? glyphs.upm * 0.5
-      const k = 1 + beat * 0.06 * (i % 2 ? 0.8 : 1)
-      p.setAttribute('transform', `translate(${xs[i] + (adv * em) / 2} ${BASE + rise[i].dy - (XH * em) / 2}) scale(${em * k}) translate(${-adv / 2} ${XH / 2})`)
+      p.setAttribute('transform', `translate(${xs[i]} ${BASE + rise[i].dy}) scale(${em})`)
       p.setAttribute('opacity', String(rise[i].op))
     })
 
@@ -100,31 +95,9 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
       if (document.documentElement.classList.contains('gated')) addEventListener('x_x:enter', go, { once: true })
       else go()
     }
-    // Les lettres battent avec la musique (seulement quand la section est à l'écran).
-    let raf = 0, visible = false, env = 0, last = performance.now()
-    const pulse = () => {
-      const b = player.bass()
-      let target = 0
-      if (b !== null && isFinite(b)) {
-        // b en dB ; env = moyenne récente. Un coup de basse dépasse la moyenne de quelques dB.
-        if (!env) env = b
-        const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000); last = t
-        env += (b - env) * Math.min(1, dt * 1.5)
-        target = Math.min(1, Math.max(0, (b - env - 1) / 7))
-      }
-      beat += (target - beat) * (target > beat ? 0.5 : 0.09) // attaque rapide, retombée douce
-      if (beat < 0.002) beat = 0
-      place()
-      // le clip s'éclaire à travers les lettres
-      if (beat) document.documentElement.style.setProperty('--beat', beat.toFixed(3)); else document.documentElement.style.removeProperty('--beat')
-      raf = visible ? requestAnimationFrame(pulse) : 0
-    }
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting && !reduce; if (visible && !raf) raf = requestAnimationFrame(pulse) })
-    io.observe(sec)
-
     addEventListener('resize', refit)
     addEventListener('scroll', onScroll, { passive: true })
-    return () => { anim?.pause(); io.disconnect(); cancelAnimationFrame(raf); removeEventListener('resize', refit); removeEventListener('scroll', onScroll) }
+    return () => { anim?.pause(); removeEventListener('resize', refit); removeEventListener('scroll', onScroll) }
   }, [mode])
 
   return (
@@ -155,6 +128,7 @@ export default function Intro() {
       <h1 className="sr-only">{config.name}</h1>
       <Letters mode="intro">
         <DiaTextReveal text={config.tagline} className="intro__tagline" delay={1.1} duration={1.6} />
+        {config.audio && <MiniPlayer />}
         <span className="intro__hint" aria-hidden="true"><i />scroll</span>
       </Letters>
     </>

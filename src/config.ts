@@ -17,8 +17,9 @@ export const config = {
   // in the top right turns it off. If the file isn't there, the button stays hidden.
   audio: 'Midnite.mp3' as string | null,
   volume: 0.5,
-  // Title shown in the "Now playing" section.
+  // Title and artist shown in the "Now playing" section and the intro chip.
   track: 'Midnite',
+  artist: '' as string,
 
   // Live Discord profile (via Lanyard):
   //  1. join the Lanyard server: https://discord.gg/lanyard (required, it's free)

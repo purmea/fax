@@ -80,7 +80,7 @@ export default function NowPlaying() {
         </button>
         <div className="np__meta">
           <strong>{config.track}</strong>
-          <span>{ready ? (on ? 'Playing on loop' : 'Paused') : 'Loading…'}</span>
+          {config.artist && <span>{config.artist}</span>}
         </div>
         <div className="np__time">
           <div className="np__track"><div ref={fill} className="np__fill" /></div>
