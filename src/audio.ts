@@ -1,8 +1,7 @@
 import { config } from '@/config'
 
-// Le lecteur du site, partagé entre le bouton en haut à droite et la section
-// « Now playing ». Un seul <audio> en boucle ; le volume passe par un nœud de
-// gain (fondu fiable, iPhone compris) et un analyseur donne les niveaux aux barres.
+// Le lecteur du site (bouton en haut à droite). Un seul <audio> en boucle ; le volume passe par un nœud de
+// gain (fondu fiable, iPhone compris).
 // Les navigateurs interdisent le son avant un geste : il démarre au premier clic
 // ou à la première touche, sauf si le visiteur l'avait coupé (localStorage).
 
@@ -18,8 +17,6 @@ const wantsOff = () => { try { return localStorage.getItem(KEY) === 'off' } catc
 let el: HTMLAudioElement | null = null
 let ctx: AudioContext | null = null
 let gain: GainNode | null = null
-let analyser: AnalyserNode | null = null
-let bins: Uint8Array<ArrayBuffer> | null = null
 let stopTimer = 0
 
 function graph() {
@@ -27,11 +24,9 @@ function graph() {
   try {
     ctx = new AudioContext()
     const src = ctx.createMediaElementSource(el)
-    analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78
     gain = ctx.createGain(); gain.gain.value = el.paused ? 0 : el.volume; el.volume = 1
-    src.connect(analyser); analyser.connect(gain); gain.connect(ctx.destination)
-    bins = new Uint8Array(analyser.frequencyBinCount)
-  } catch { ctx = null } // sans Web Audio : lecture simple, sans barres
+    src.connect(gain); gain.connect(ctx.destination)
+  } catch { ctx = null } // sans Web Audio : lecture simple
 }
 
 function ramp(to: number) {
@@ -60,25 +55,6 @@ export const player = {
   /** L'écran d'entrée a été cliqué : on lance et on le retire. */
   enter() { set({ gate: false }); document.documentElement.classList.remove('gated'); dispatchEvent(new Event('x_x:enter')); if (!wantsOff()) player.play(false) },
   toggle() { if (state.on) player.stop(); else player.play() },
-  /** Niveaux 0..1 répartis sur n barres (graves à gauche), ou null sans analyseur. */
-  levels(n: number, out: number[]) {
-    if (!analyser || !bins || !state.on) return false
-    analyser.getByteFrequencyData(bins)
-    const usable = Math.floor(bins.length * 0.72) // le haut du spectre est presque vide
-    for (let i = 0; i < n; i++) {
-      const a = Math.floor(Math.pow(i / n, 1.6) * usable), b = Math.max(a + 1, Math.floor(Math.pow((i + 1) / n, 1.6) * usable))
-      let m = 0; for (let j = a; j < b; j++) m = Math.max(m, bins[j])
-      out[i] = m / 255
-    }
-    return true
-  },
-  /** Saute à une position du morceau (0..1) et lance la lecture si elle était coupée. */
-  seek(f: number) {
-    if (!el) return
-    const go = () => { if (el && el.duration) el.currentTime = Math.max(0, Math.min(0.999, f)) * el.duration }
-    if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true })
-    if (!state.on) player.play()
-  },
   time: () => (el ? { t: el.currentTime, d: el.duration || 0 } : { t: 0, d: 0 }),
 }
 
@@ -99,7 +75,7 @@ if (config.audio && typeof window !== 'undefined') {
     gestured = true
     evs.forEach((n) => removeEventListener(n, first, true))
     if ((e.target as Element | null)?.closest?.('[data-sound]')) return // ces boutons gèrent eux-mêmes
-    if (state.on) { graph(); ctx?.resume(); return } // déjà lancé tout seul : on branche juste les barres
+    if (state.on) { graph(); ctx?.resume(); return } // déjà lancé tout seul : on branche le fondu (Web Audio)
     if (!wantsOff()) player.play(false)
   }
   evs.forEach((n) => addEventListener(n, first, true))

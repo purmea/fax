@@ -17,7 +17,7 @@ export const config = {
   // in the top right turns it off. If the file isn't there, the button stays hidden.
   audio: 'Midnite.mp3' as string | null,
   volume: 0.5,
-  // Title and artist shown in the "Now playing" section.
+  // Title and artist of the music (used in the sound button label).
   track: 'Midnite',
   artist: 'CH@NC3' as string,
 
