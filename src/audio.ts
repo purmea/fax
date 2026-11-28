@@ -72,6 +72,13 @@ export const player = {
     }
     return true
   },
+  /** Saute à une position du morceau (0..1) et lance la lecture si elle était coupée. */
+  seek(f: number) {
+    if (!el) return
+    const go = () => { if (el && el.duration) el.currentTime = Math.max(0, Math.min(0.999, f)) * el.duration }
+    if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true })
+    if (!state.on) player.play()
+  },
   time: () => (el ? { t: el.currentTime, d: el.duration || 0 } : { t: 0, d: 0 }),
 }
 

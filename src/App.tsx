@@ -48,7 +48,7 @@ export default function App() {
 
         {config.audio && (
           <section className="chapter" aria-labelledby="h-np">
-            <h2 id="h-np" className="sr-only">Now playing</h2>
+            <h2 id="h-np" className="chapter__title">Now playing</h2>
             <NowPlaying />
           </section>
         )}
