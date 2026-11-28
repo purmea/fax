@@ -56,5 +56,8 @@ export const config = {
   // Example: { label: 'Instagram', href: 'https://instagram.com/your_name', handle: '@your_name' },
   // Index of links near the end of the page (big rows; hovering fills them with a frame of the clip).
   // Discord is added automatically from discordId.
-  links: [] as { label: string; href: string; handle: string }[],
+  links: [
+    { label: 'TikTok', href: 'https://www.tiktok.com/@92im', handle: '@92im' },
+    { label: 'Instagram', href: 'https://www.instagram.com/x_x51626/', handle: '@x_x51626' },
+  ] as { label: string; href: string; handle: string }[],
 }
