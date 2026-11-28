@@ -43,14 +43,22 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
     // Le zoom de la plongée se fait dans le viewBox (le dessin reste vectoriel et
     // net) et pas en CSS : Safari agrandit l'image déjà dessinée, ce qui pixelise.
     const view = { y: 0, h: 1000, cx: 500, cy: 500 }
+    // Le masque ne couvre que ce qui est à l'écran : Safari dessine le masque
+    // entier dans une image de taille limitée, un masque géant y devient flou et pixelisé.
+    const region = [...el.querySelectorAll('[data-region]')]
+    const setView = (x: number, y: number, w: number, h: number) => {
+      el.setAttribute('viewBox', `${x} ${y} ${w} ${h}`)
+      const m = w * 0.02
+      for (const r of region) { r.setAttribute('x', String(x - m)); r.setAttribute('y', String(y - m)); r.setAttribute('width', String(w + 2 * m)); r.setAttribute('height', String(h + 2 * m)) }
+    }
     const zoom = (z: number) => {
       const w = 1000 / z, h = view.h / z
-      el.setAttribute('viewBox', `${view.cx - (view.cx - 0) / z} ${view.cy - (view.cy - view.y) / z} ${w} ${h}`)
+      setView(view.cx - view.cx / z, view.cy - (view.cy - view.y) / z, w, h)
     }
     const layout = () => {
       const vh = (1000 * innerHeight) / innerWidth
       view.y = 525 - vh / 2; view.h = vh
-      el.setAttribute('viewBox', `0 ${view.y} 1000 ${vh}`)
+      setView(0, view.y, 1000, vh)
       const kern = -0.03 * SIZE
       const widths = letters.map((c) => (G[c]?.adv ?? glyphs.upm * 0.5) * em)
       const total = widths.reduce((a, b) => a + b, 0) + kern * (letters.length - 1)
@@ -99,12 +107,12 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
             <g id={id('letters')} ref={group}>
               {letters.map((c, i) => <path key={i} d={G[c]?.d ?? ''} />)}
             </g>
-            <mask id={id('cut')} maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000">
-              <rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff" />
+            <mask id={id('cut')} data-region maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+              <rect data-region x="0" y="0" width="1000" height="1000" fill="#fff" />
               <use href={`#${id('letters')}`} fill="#000" />
             </mask>
           </defs>
-          <rect x="-20000" y="-20000" width="40000" height="40000" className="intro__plate" mask={`url(#${id('cut')})`} />
+          <rect data-region x="0" y="0" width="1000" height="1000" className="intro__plate" mask={`url(#${id('cut')})`} />
           <use href={`#${id('letters')}`} fill="none" className="intro__edge" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
         </svg>
         <div ref={extra} className="intro__line">{children}</div>
