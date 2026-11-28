@@ -35,6 +35,12 @@ The profile uses [Lanyard](https://github.com/Phineas/lanyard): status, custom s
 2. Discord → Settings → Advanced → turn on **Developer Mode**, then right-click your name → **Copy User ID**.
 3. Paste it into `discordId`.
 
+### View counter
+
+The total number of views is kept by `api/views.ts` (a Vercel function) in a free Upstash Redis database.
+Vercel → your project → **Storage** → **Create** → **Upstash for Redis** (free plan) → connect it to this project, then redeploy.
+Vercel adds the keys to the project by itself (they stay on the server). Until then, the counter stays hidden.
+
 ## Deploy (Vercel)
 
 New Project → this repo → Deploy. Vercel detects Vite on its own, nothing else to set.

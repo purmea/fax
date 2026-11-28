@@ -39,12 +39,6 @@ export const config = {
     avatarFallback: 'discord/avatar.png',
   },
 
-  // Live visitor counter ("Here now"), via Supabase Realtime Presence (free).
-  // Supabase → your project → Project Settings → API: the Project URL and the
-  // PUBLISHABLE key (sb_publishable_… or the old "anon" key). Never the secret / service_role key.
-  // Leave empty and the section stays hidden.
-  presence: { url: '', key: '' },
-
   // Where you are (for the globe and the clock)
   place: { city: 'Paris', tz: 'Europe/Paris', lat: 48.8566, lon: 2.3522 },
 
