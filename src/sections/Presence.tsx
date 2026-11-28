@@ -5,9 +5,9 @@ import { FLAG_BADGES, assetUrl, avatarUrl, memberSince, useLanyard, type Activit
 import { clock, useNow } from '@/hooks/useNow'
 import saved from '@/data/presence.json'
 
-// Mon profil Discord, en direct, mis en page comme la colonne gauche du vrai
-// profil Discord : photo et statut, bulle de statut perso, pseudo, badges, bio,
-// date d'arrivée, activité en cours et comptes connectés.
+// Mon profil Discord, en direct, en une ligne épurée : photo et pastille de
+// statut, nom en grand avec les badges, puis statut · pseudo · date d'arrivée.
+// En dessous, seulement s'il y en a : statut perso, activité (Spotify, jeu), liens.
 // Lanyard (WebSocket) met tout à jour à la seconde ; le fichier presence.json
 // sert d'affichage immédiat avant la connexion (et dans les aperçus hors ligne).
 
@@ -103,82 +103,78 @@ export default function Presence() {
     try { await navigator.clipboard.writeText(u.username); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch { /* presse-papiers refusé */ }
   }
 
-  return (
-    <div className="dc">
-      <article className="dc-card" aria-label="Discord profile">
-        <div className="dc-top">
-          <Avatar u={u} status={p.discord_status} />
-          <AnimatePresence initial={false}>
-            {custom?.state && (
-              <motion.p key={custom.state} {...swap} className="dc-bubble">
-                {custom.emoji && !custom.emoji.id && <span>{custom.emoji.name} </span>}{custom.state}
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </div>
+  const name = u.global_name || u.display_name || u.username
+  const badges = [
+    ...flags.map(([bit, label]) => <span key={bit} className="pf__badge pf__badge--flag" title={label}>{label.slice(0, 1)}</span>),
+    ...profile.badges.map((b) => <span key={b.label} className="pf__badge" title={b.label}><img src={b.image} alt={b.label} /></span>),
+  ]
 
-        <div className="dc-who">
-          <h3 className="dc-name">{u.global_name || u.display_name || u.username}</h3>
-          <div className="dc-line">
-            <span>{u.username}</span>
-            {profile.pronouns && <><span className="dc-sep">•</span><span>{profile.pronouns}</span></>}
+  return (
+    <article className="pf" aria-label="Discord profile">
+      <div className="pf__head">
+        <Avatar u={u} status={p.discord_status} />
+
+        <div className="pf__id">
+          <h3 className="pf__name">
+            <span>{name}</span>
+            {badges.length > 0 && <span className="pf__badges" aria-label="Badges">{badges}</span>}
+          </h3>
+          <p className="pf__meta" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span key={p.discord_status} {...swap} className={`pf__status pf__status--${p.discord_status}`}><i />{STATUS[p.discord_status].label}</motion.span>
+            </AnimatePresence>
+            <span className="pf__sep" />
+            <span>@{u.username}</span>
+            {profile.pronouns && <><span className="pf__sep" /><span>{profile.pronouns}</span></>}
             {tag && (
-              <span className="dc-tag" title="Server tag">
+              <span className="pf__tag" title="Server tag">
                 {tag.badge && tag.identity_guild_id && <img src={`https://cdn.discordapp.com/guild-tag-badges/${tag.identity_guild_id}/${tag.badge}.png?size=32`} alt="" />}
                 {tag.tag}
               </span>
             )}
-            {(profile.badges.length > 0 || flags.length > 0) && (
-              <span className="dc-badges" aria-label="Badges">
-                {flags.map(([bit, label]) => <span key={bit} className="dc-badge dc-badge--flag" title={label}>{label.slice(0, 1)}</span>)}
-                {profile.badges.map((b) => <span key={b.label} className="dc-badge" title={b.label}><img src={b.image} alt={b.label} /></span>)}
-              </span>
+            <span className="pf__sep" />
+            <span>since {since}</span>
+          </p>
+          <AnimatePresence initial={false}>
+            {custom?.state && (
+              <motion.p key={custom.state} {...swap} className="pf__note">
+                {custom.emoji && !custom.emoji.id && <span>{custom.emoji.name} </span>}{custom.state}
+              </motion.p>
             )}
-          </div>
+          </AnimatePresence>
+          {profile.bio && <p className="pf__bio">{profile.bio}</p>}
         </div>
 
-        <div className="dc-actions">
-          <a className="dc-btn dc-btn--main" href={`https://discord.com/users/${u.id}`} target="_blank" rel="noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z" /></svg>Message
-          </a>
-          <button type="button" className="dc-btn" onClick={copy}>{copied ? 'Username copied' : 'Copy username'}</button>
-          {config.discordInvite && <a className="dc-btn" href={config.discordInvite} target="_blank" rel="noreferrer">My server</a>}
+        <div className="pf__actions">
+          <a className="pf__btn pf__btn--main" href={`https://discord.com/users/${u.id}`} target="_blank" rel="noreferrer">Message</a>
+          <button type="button" className="pf__btn" onClick={copy} aria-label="Copy username">
+            {copied
+              ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+              : <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg>}
+          </button>
+          {config.discordInvite && <a className="pf__btn" href={config.discordInvite} target="_blank" rel="noreferrer">Server</a>}
         </div>
-
-        {profile.bio && (
-          <section className="dc-sec"><h4>Bio</h4><p>{profile.bio}</p></section>
-        )}
-        <section className="dc-sec"><h4>Member Since</h4><p>{since}</p></section>
-
-        <AnimatePresence initial={false}>
-          {doing && (
-            <motion.section key="act" {...swap} className="dc-sec">
-              <h4>{p.listening_to_spotify ? 'Listening to Spotify' : `${VERB[games[0]?.type] ?? 'On'} ${games[0]?.name}`}</h4>
-              <motion.div layout className="dc-acts">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {p.listening_to_spotify && p.spotify && <Spotify key={p.spotify.track_id} s={p.spotify} now={now} />}
-                  {games.map((a) => <Game key={`${a.name}-${a.timestamps?.start ?? ''}`} a={a} now={now} />)}
-                </AnimatePresence>
-              </motion.div>
-            </motion.section>
-          )}
-        </AnimatePresence>
-
-        {config.links.length > 0 && <section className="dc-sec">
-          <h4>Connections</h4>
-          <ul className="dc-links">
-            {config.links.map((l) => (
-              <li key={l.label}><a href={l.href} target="_blank" rel="noreferrer"><span>{l.label}</span><small>{l.handle}</small></a></li>
-            ))}
-          </ul>
-        </section>}
-      </article>
-
-      <div className="dc-side" aria-live="polite">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p key={p.discord_status} {...swap} className={`dc-big dc-big--${p.discord_status}`}>{STATUS[p.discord_status].big}</motion.p>
-        </AnimatePresence>
       </div>
-    </div>
+
+      <AnimatePresence initial={false}>
+        {doing && (
+          <motion.div key="act" {...swap} className="pf__now">
+            <p className="pf__label">{p.listening_to_spotify ? 'Listening to Spotify' : `${VERB[games[0]?.type] ?? 'On'} ${games[0]?.name}`}</p>
+            <motion.div layout className="dc-acts">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {p.listening_to_spotify && p.spotify && <Spotify key={p.spotify.track_id} s={p.spotify} now={now} />}
+                {games.map((a) => <Game key={`${a.name}-${a.timestamps?.start ?? ''}`} a={a} now={now} />)}
+              </AnimatePresence>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {config.links.length > 0 && (
+        <nav className="pf__links" aria-label="Connections">
+          {config.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}<small>{l.handle}</small></a>)}
+        </nav>
+      )}
+    </article>
   )
 }

@@ -2,9 +2,12 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { animate, stagger } from 'animejs'
 import { DiaTextReveal } from '@/components/ui/dia-text-reveal'
 import { config } from '@/config'
+import glyphs from '@/data/glyphs.json'
 
 // Les lettres-fenêtres : un écran plein (couleur du thème) percé par le nom,
-// le film se voit à travers.
+// le film se voit à travers. Les lettres sont des contours fixes tirés de la
+// police (src/data/glyphs.json, scripts/glyphs.py) et pas du <text> : Safari
+// dessine mal le texte dans les masques SVG.
 //  - intro : les lettres montent une à une (anime.js), puis au scroll on plonge
 //    dans la dernière lettre jusqu'à ce que le film remplisse l'écran ;
 //  - outro : la même chose à l'envers, en bas de page — on part du film plein
@@ -12,6 +15,7 @@ import { config } from '@/config'
 const SIZE = 430
 const BASE = 640
 const DEPTH = 70 // agrandissement maximal pendant la plongée
+const G = glyphs.glyphs as Record<string, { d: string; adv: number }>
 
 function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: ReactNode }) {
   const svg = useRef<SVGSVGElement>(null)
@@ -24,8 +28,15 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
 
   useEffect(() => {
     const el = svg.current!, g = group.current!, sec = section.current!
-    const texts = [...g.querySelectorAll('text')] as SVGTextElement[]
+    const paths = [...g.querySelectorAll('path')] as SVGPathElement[]
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const em = SIZE / glyphs.upm
+    const rise = paths.map(() => ({ dy: 0, op: 1 }))
+    const xs: number[] = []
+    const place = () => paths.forEach((p, i) => {
+      p.setAttribute('transform', `translate(${xs[i]} ${BASE + rise[i].dy}) scale(${em})`)
+      p.setAttribute('opacity', String(rise[i].op))
+    })
 
     // Place les lettres côte à côte, met le mot à 92 % de la largeur et vise
     // le centre de la dernière lettre pour la plongée.
@@ -33,14 +44,15 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
       const vh = (1000 * innerHeight) / innerWidth
       el.setAttribute('viewBox', `0 ${525 - vh / 2} 1000 ${vh}`)
       const kern = -0.03 * SIZE
-      const widths = texts.map((t) => t.getComputedTextLength())
-      const total = widths.reduce((a, b) => a + b, 0) + kern * (texts.length - 1)
+      const widths = letters.map((c) => (G[c]?.adv ?? glyphs.upm * 0.5) * em)
+      const total = widths.reduce((a, b) => a + b, 0) + kern * (letters.length - 1)
       let x = 0
-      texts.forEach((t, i) => { t.setAttribute('x', String(x)); x += widths[i] + kern })
+      widths.forEach((w, i) => { xs[i] = x; x += w + kern })
+      place()
       const k = 920 / total
       g.setAttribute('transform', `translate(${500 - (total * k) / 2} 0) scale(${k} 1)`)
-      const last = texts.length - 1
-      const cx = 500 - (total * k) / 2 + (Number(texts[last].getAttribute('x')) + widths[last] / 2) * k
+      const last = letters.length - 1
+      const cx = 500 - (total * k) / 2 + (xs[last] + widths[last] / 2) * k
       const pt = el.createSVGPoint(); pt.x = cx; pt.y = BASE - SIZE * 0.265
       const p = pt.matrixTransform(el.getScreenCTM()!), r = el.getBoundingClientRect()
       el.style.transformOrigin = `${((p.x - r.left) / r.width) * 100}% ${((p.y - r.top) / r.height) * 100}%`
@@ -58,16 +70,16 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
       else document.documentElement.classList.toggle('in-outro', r.top < innerHeight * 0.5)
     }
     const refit = () => { el.style.transform = ''; layout(); onScroll() }
+    refit()
 
     let anim: ReturnType<typeof animate> | undefined
-    document.fonts.ready.then(() => {
-      refit()
-      if (mode !== 'intro' || reduce) return
-      const rise = () => { anim = animate(texts, { y: [BASE + SIZE * 1.1, BASE], opacity: [0, 1], duration: 1400, delay: stagger(110, { start: 250 }), ease: 'outExpo' }) }
+    if (mode === 'intro' && !reduce) {
+      rise.forEach((o) => { o.dy = SIZE * 1.1; o.op = 0 }); place()
+      const go = () => { anim = animate(rise, { dy: 0, op: 1, duration: 1400, delay: stagger(110, { start: 250 }), ease: 'outExpo', onUpdate: place }) }
       // Derrière l'écran d'entrée : les lettres attendent le clic pour monter.
-      if (document.documentElement.classList.contains('gated')) { texts.forEach((t) => t.setAttribute('opacity', '0')); addEventListener('x_x:enter', rise, { once: true }) }
-      else rise()
-    })
+      if (document.documentElement.classList.contains('gated')) addEventListener('x_x:enter', go, { once: true })
+      else go()
+    }
     addEventListener('resize', refit)
     addEventListener('scroll', onScroll, { passive: true })
     return () => { anim?.pause(); removeEventListener('resize', refit); removeEventListener('scroll', onScroll) }
@@ -79,19 +91,20 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
         <svg ref={svg} className="intro__mask" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <g id={id('letters')} ref={group}>
-              {letters.map((c, i) => (
-                <text key={i} x="0" y={BASE} fontFamily="Archivo, 'Arial Black', sans-serif" fontWeight="900" fontStretch="125%" fontSize={SIZE}>{c}</text>
-              ))}
+              {letters.map((c, i) => <path key={i} d={G[c]?.d ?? ''} />)}
             </g>
             <mask id={id('cut')} maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000">
               <rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff" />
               <use href={`#${id('letters')}`} fill="#000" />
             </mask>
-            <clipPath id={id('inside')}><use href={`#${id('letters')}`} /></clipPath>
+            {/* Ombre à l'intérieur des lettres : un masque plutôt qu'un clipPath (Safari refuse un <use> de groupe dans un clipPath). */}
+            <mask id={id('inside')} maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000">
+              <use href={`#${id('letters')}`} fill="#fff" />
+            </mask>
             <filter id={id('soft')} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
           </defs>
           <rect x="-20000" y="-20000" width="40000" height="40000" className="intro__plate" mask={`url(#${id('cut')})`} />
-          <g clipPath={`url(#${id('inside')})`}><use href={`#${id('letters')}`} fill="none" stroke="#000" strokeWidth="18" filter={`url(#${id('soft')})`} opacity=".8" /></g>
+          <g mask={`url(#${id('inside')})`}><use href={`#${id('letters')}`} fill="none" stroke="#000" strokeWidth={18 * glyphs.upm / SIZE} filter={`url(#${id('soft')})`} opacity=".8" /></g>
           <use href={`#${id('letters')}`} fill="none" className="intro__edge" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
         </svg>
         <div ref={extra} className="intro__line">{children}</div>
