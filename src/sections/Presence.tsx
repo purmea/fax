@@ -145,9 +145,11 @@ export default function Presence() {
               </span>
             )}
             <span className="pf__pill" title={`Joined ${since}`}>{years >= 1 ? `${years} year${years > 1 ? 's' : ''} on Discord` : `since ${since}`}</span>
-            {p.discord_status !== 'offline' && devices.map((x) => (
-              <span key={x.k} className="pf__pill pf__dev" title={`On ${x.label}`} aria-label={`On ${x.label}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.d} /></svg></span>
-            ))}
+            {p.discord_status !== 'offline' && devices.length > 0 && (
+              <span className="pf__pill pf__dev">
+                {devices.map((x) => <svg key={x.k} viewBox="0 0 24 24" role="img" aria-label={`On ${x.label}`}><title>{`On ${x.label}`}</title><path d={x.d} /></svg>)}
+              </span>
+            )}
           </p>
           <AnimatePresence initial={false}>
             {custom?.state && (
