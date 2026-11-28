@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 const SEEN = 'x_x:viewed'
 
 export function useViews() {
-  const [views, setViews] = useState<number | null>(null)
+  const [views, setViews] = useState<{ total: number; mine: boolean } | null>(null)
   useEffect(() => {
     let alive = true
     let counted = false
@@ -16,7 +16,7 @@ export function useViews() {
       .then((d) => {
         if (!alive || !d || typeof d.views !== 'number') return
         if (!counted) try { sessionStorage.setItem(SEEN, '1') } catch { /* stockage bloqué */ }
-        setViews(d.views)
+        setViews({ total: d.views, mine: !counted }) // mine : cette visite vient d'être comptée
       })
       .catch(() => {})
     return () => { alive = false }

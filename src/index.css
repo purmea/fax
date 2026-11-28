@@ -229,12 +229,20 @@ a.dc-act:hover { background: var(--hair); }
 .snd__bars.is-live i:nth-child(4) { animation-duration: .9s; animation-delay: -.15s; }
 @keyframes blink { 50% { opacity: .45; } }
 
-/* Compteur de vues */
-.views { display: grid; gap: 14px; }
-.views__count { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: .1em .3em; font-weight: 800; font-stretch: 125%; line-height: .9; letter-spacing: -0.05em; }
-.views__n { font-weight: 900; font-size: clamp(64px, 12vw, 180px); font-variant-numeric: tabular-nums; }
-.views__label { font-size: clamp(30px, 4.6vw, 64px); color: var(--fg-2); }
-.views__note { margin: 0; font-size: 15px; color: var(--fg-3); }
+/* Compteur de vues : compteur mécanique */
+.views { display: grid; gap: 12px; }
+.views__label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--fg-3); }
+.views__count { margin: 0; padding-block: 6px; border-block: 1px solid var(--hair); }
+.odo { display: inline-flex; font-weight: 900; font-stretch: 125%; font-size: clamp(72px, 15vw, 220px); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.odo__col { display: inline-block; height: 1em; overflow: hidden;
+  /* les chiffres qui passent s'estompent en haut et en bas */
+  -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent); }
+.odo__strip { display: flex; flex-direction: column; transition-property: transform; transition-timing-function: cubic-bezier(.16, 1, .3, 1); }
+.odo__strip span { height: 1em; display: block; text-align: center; }
+.odo__sep { display: inline-block; color: var(--fg-3); }
+.views__note { margin: 4px 0 0; font-size: 15px; color: var(--fg-3); opacity: 0; transform: translateY(6px); transition: opacity .8s 1.4s, transform .8s 1.4s cubic-bezier(.16, 1, .3, 1); }
+.views.is-on .views__note { opacity: 1; transform: none; }
+.views__note strong { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Langages */
 .stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
