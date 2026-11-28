@@ -80,8 +80,16 @@ if (config.audio && typeof window !== 'undefined') {
   el.loop = true; el.preload = 'auto'
   el.addEventListener('canplay', () => set({ ready: true }), { once: true })
   el.addEventListener('error', () => set({ ready: false }))
+  // Le navigateur a coupé la musique tout seul avant tout geste du visiteur
+  // (Safari le fait) : on remet l'écran d'entrée pour qu'un clic la relance.
+  let gestured = false
+  el.addEventListener('pause', () => {
+    if (!state.on || gestured || document.hidden) return
+    set({ on: false, gate: true }); document.documentElement.classList.add('gated')
+  })
   const evs = ['pointerdown', 'keydown', 'touchend'] as const
   const first = (e: Event) => {
+    gestured = true
     evs.forEach((n) => removeEventListener(n, first, true))
     if ((e.target as Element | null)?.closest?.('[data-sound]')) return // ces boutons gèrent eux-mêmes
     if (state.on) { graph(); ctx?.resume(); return } // déjà lancé tout seul : on branche juste les barres
@@ -94,11 +102,14 @@ if (config.audio && typeof window !== 'undefined') {
   // d'entrée apparaît : un clic, et la musique part avec l'intro.
   if (!wantsOff()) {
     set({ gate: true }); document.documentElement.classList.add('gated')
-    el.volume = 0
+    // Volume bas mais pas nul : Safari laisse jouer un son à 0 puis le coupe dès
+    // qu'il devient audible. On veut sa vraie réponse tout de suite.
+    const LOW = config.volume * 0.2
+    el.volume = LOW
     el.play().then(() => {
       set({ on: true, gate: false }); document.documentElement.classList.remove('gated'); dispatchEvent(new Event('x_x:enter'))
       const t0 = performance.now()
-      const up = (t: number) => { if (!el || ctx) return; const k = Math.min(1, Math.max(0, (t - t0) / (FADE * 1000))); el.volume = config.volume * k; if (k < 1) requestAnimationFrame(up) }
+      const up = (t: number) => { if (!el || ctx) return; const k = Math.min(1, Math.max(0, (t - t0) / (FADE * 1000))); el.volume = LOW + (config.volume - LOW) * k; if (k < 1) requestAnimationFrame(up) }
       requestAnimationFrame(up)
     }).catch(() => { /* bloqué : l'écran d'entrée reste */ })
   }
