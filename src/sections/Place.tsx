@@ -2,11 +2,15 @@ import { useMemo } from 'react'
 import { Globe } from '@/components/ui/globe'
 import { config } from '@/config'
 import { useNow } from '@/hooks/useNow'
+import { useWeather } from '@/hooks/useWeather'
+import WeatherIcon from '@/components/WeatherIcon'
+import { AnimatePresence, motion } from 'motion/react'
 
 // Où je suis, et quelle heure il est chez moi (globe Magic UI / cobe).
 export default function Place({ dark }: { dark: boolean }) {
   const now = useNow(1000)
   const { place } = config
+  const w = useWeather(place.lat, place.lon, place.tz)
   const d = new Date(now)
   const time = d.toLocaleTimeString('en-GB', { timeZone: place.tz, hour: '2-digit', minute: '2-digit' })
   const sec = new Intl.DateTimeFormat('en-GB', { timeZone: place.tz, second: '2-digit' }).format(d).padStart(2, '0')
@@ -34,6 +38,16 @@ export default function Place({ dark }: { dark: boolean }) {
       <div className="place__text">
         <p className="place__time"><span>{time}</span><small>{sec}</small></p>
         <p className="place__date">{date}, {place.city}</p>
+        <AnimatePresence>
+          {w && (
+            <motion.p className="place__wx" initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 220, damping: 26 }}>
+              <WeatherIcon sky={w.sky} day={w.day} />
+              <strong>{Math.round(w.temp)}°C</strong>
+              <span>{w.label}</span>
+              <span className="place__wxdim">{w.day ? `sunset at ${w.sunset}` : `sunrise at ${w.sunrise}`}</span>
+            </motion.p>
+          )}
+        </AnimatePresence>
         <p className="place__mood">{mood} {diff}</p>
       </div>
       <div className="place__globe"><Globe key={String(dark)} config={globe} className="place__canvas" /></div>
