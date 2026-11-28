@@ -40,9 +40,17 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
 
     // Place les lettres côte à côte, met le mot à 92 % de la largeur et vise
     // le centre de la dernière lettre pour la plongée.
+    // Le zoom de la plongée se fait dans le viewBox (le dessin reste vectoriel et
+    // net) et pas en CSS : Safari agrandit l'image déjà dessinée, ce qui pixelise.
+    const view = { y: 0, h: 1000, cx: 500, cy: 500 }
+    const zoom = (z: number) => {
+      const w = 1000 / z, h = view.h / z
+      el.setAttribute('viewBox', `${view.cx - (view.cx - 0) / z} ${view.cy - (view.cy - view.y) / z} ${w} ${h}`)
+    }
     const layout = () => {
       const vh = (1000 * innerHeight) / innerWidth
-      el.setAttribute('viewBox', `0 ${525 - vh / 2} 1000 ${vh}`)
+      view.y = 525 - vh / 2; view.h = vh
+      el.setAttribute('viewBox', `0 ${view.y} 1000 ${vh}`)
       const kern = -0.03 * SIZE
       const widths = letters.map((c) => (G[c]?.adv ?? glyphs.upm * 0.5) * em)
       const total = widths.reduce((a, b) => a + b, 0) + kern * (letters.length - 1)
@@ -52,10 +60,8 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
       const k = 920 / total
       g.setAttribute('transform', `translate(${500 - (total * k) / 2} 0) scale(${k} 1)`)
       const last = letters.length - 1
-      const cx = 500 - (total * k) / 2 + (xs[last] + widths[last] / 2) * k
-      const pt = el.createSVGPoint(); pt.x = cx; pt.y = BASE - SIZE * 0.265
-      const p = pt.matrixTransform(el.getScreenCTM()!), r = el.getBoundingClientRect()
-      el.style.transformOrigin = `${((p.x - r.left) / r.width) * 100}% ${((p.y - r.top) / r.height) * 100}%`
+      view.cx = 500 - (total * k) / 2 + (xs[last] + widths[last] / 2) * k
+      view.cy = BASE - SIZE * 0.265
     }
 
     const onScroll = () => {
@@ -63,13 +69,13 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
       const p = Math.min(1, Math.max(0, -r.top / (sec.offsetHeight - innerHeight)))
       // intro : 0 = lettres, 1 = film ; outro : 0 = film, 1 = lettres
       const dive = mode === 'intro' ? p : 1 - p
-      el.style.transform = reduce ? '' : `scale(${1 + dive * dive * dive * DEPTH})`
+      zoom(reduce ? 1 : 1 + dive * dive * dive * DEPTH)
       el.style.opacity = reduce ? String(1 - dive) : dive > 0.96 ? String((1 - dive) / 0.04) : '1'
       if (extra.current) extra.current.style.opacity = String(mode === 'intro' ? Math.max(0, 1 - p * 4) : Math.max(0, (p - 0.7) / 0.3))
       if (mode === 'intro') document.documentElement.classList.toggle('past-intro', p >= 1)
       else document.documentElement.classList.toggle('in-outro', r.top < innerHeight * 0.5)
     }
-    const refit = () => { el.style.transform = ''; layout(); onScroll() }
+    const refit = () => { layout(); onScroll() }
     refit()
 
     let anim: ReturnType<typeof animate> | undefined
@@ -97,14 +103,8 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
               <rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff" />
               <use href={`#${id('letters')}`} fill="#000" />
             </mask>
-            {/* Ombre à l'intérieur des lettres : un masque plutôt qu'un clipPath (Safari refuse un <use> de groupe dans un clipPath). */}
-            <mask id={id('inside')} maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000">
-              <use href={`#${id('letters')}`} fill="#fff" />
-            </mask>
-            <filter id={id('soft')} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
           </defs>
           <rect x="-20000" y="-20000" width="40000" height="40000" className="intro__plate" mask={`url(#${id('cut')})`} />
-          <g mask={`url(#${id('inside')})`}><use href={`#${id('letters')}`} fill="none" stroke="#000" strokeWidth={18 * glyphs.upm / SIZE} filter={`url(#${id('soft')})`} opacity=".8" /></g>
           <use href={`#${id('letters')}`} fill="none" className="intro__edge" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
         </svg>
         <div ref={extra} className="intro__line">{children}</div>

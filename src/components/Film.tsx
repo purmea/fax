@@ -10,9 +10,9 @@ export default function Film() {
     const film = ref.current!
     const ctx = film.getContext('2d', { alpha: false })!
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const SCALE = 0.5
+    const SCALE = 1 // pleine résolution (0.5 rendait le film pixelisé sur les écrans Retina)
     let W = 0, H = 0, raf = 0
-    const size = () => { W = Math.ceil(innerWidth * SCALE); H = Math.ceil(innerHeight * SCALE); film.width = W; film.height = H }
+    const size = () => { W = Math.ceil(innerWidth * SCALE); H = Math.ceil(innerHeight * SCALE); film.width = W; film.height = H; ctx.imageSmoothingQuality = 'high' }
     size(); addEventListener('resize', size)
 
     const grains = Array.from({ length: 4 }, () => {
