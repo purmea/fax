@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, stagger } from 'animejs'
 import { DiaTextReveal } from '@/components/ui/dia-text-reveal'
 import { config } from '@/config'
 import glyphs from '@/data/glyphs.json'
@@ -86,17 +85,34 @@ function Letters({ mode, children }: { mode: 'intro' | 'outro'; children?: React
     const refit = () => { layout(); onScroll() }
     refit()
 
-    let anim: ReturnType<typeof animate> | undefined
+    // Les lettres montent une à une (décalage de 110 ms, courbe « outExpo »).
+    let raf = 0
     if (mode === 'intro' && !reduce) {
-      rise.forEach((o) => { o.dy = SIZE * 1.1; o.op = 0 }); place()
-      const go = () => { anim = animate(rise, { dy: 0, op: 1, duration: 1400, delay: stagger(110, { start: 250 }), ease: 'outExpo', onUpdate: place }) }
+      const D = 1400, START = 250, GAP = 110, FROM = SIZE * 1.1
+      const outExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t))
+      rise.forEach((o) => { o.dy = FROM; o.op = 0 }); place()
+      const go = () => {
+        const t0 = performance.now()
+        const tick = (now: number) => {
+          let done = true
+          rise.forEach((o, i) => {
+            const t = Math.min(1, Math.max(0, (now - t0 - START - i * GAP) / D))
+            const k = outExpo(t)
+            o.dy = FROM * (1 - k); o.op = k
+            if (t < 1) done = false
+          })
+          place()
+          if (!done) raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+      }
       // Derrière l'écran d'entrée : les lettres attendent le clic pour monter.
       if (document.documentElement.classList.contains('gated')) addEventListener('x_x:enter', go, { once: true })
       else go()
     }
     addEventListener('resize', refit)
     addEventListener('scroll', onScroll, { passive: true })
-    return () => { anim?.pause(); removeEventListener('resize', refit); removeEventListener('scroll', onScroll) }
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', refit); removeEventListener('scroll', onScroll) }
   }, [mode])
 
   return (

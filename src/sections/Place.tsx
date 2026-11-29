@@ -1,11 +1,14 @@
-import { useMemo } from 'react'
-import { Globe } from '@/components/ui/globe'
+import { lazy, Suspense, useMemo } from 'react'
+import WhenVisible from '@/components/WhenVisible'
 import { config } from '@/config'
 import { useNow } from '@/hooks/useNow'
 import { useWeather } from '@/hooks/useWeather'
 import WeatherIcon from '@/components/WeatherIcon'
 import { skyGradient } from '@/sky'
 import { AnimatePresence, motion } from 'motion/react'
+
+// Le globe (WebGL) : chargé à part et animé seulement quand la section est à l'écran.
+const Globe = lazy(() => import('@/components/ui/globe').then((m) => ({ default: m.Globe })))
 
 // Où je suis, et quelle heure il est chez moi (globe Magic UI / cobe).
 export default function Place({ dark }: { dark: boolean }) {
@@ -53,7 +56,7 @@ export default function Place({ dark }: { dark: boolean }) {
         </AnimatePresence>
         <p className="place__mood">{mood} {diff}</p>
       </div>
-      <div className="place__globe"><Globe key={String(dark)} config={globe} className="place__canvas" /></div>
+      <div className="place__globe"><WhenVisible><Suspense fallback={null}><Globe key={String(dark)} config={globe} className="place__canvas" /></Suspense></WhenVisible></div>
     </div>
   )
 }

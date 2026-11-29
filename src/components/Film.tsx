@@ -3,7 +3,36 @@ import { config } from '@/config'
 
 // Le film plein écran derrière tout le site : ton clip (config.clip), avec grain
 // et léger scintillement. Sans clip, un faux film de nuit (lumières floues).
+// Grain : une petite texture de bruit, calculée une seule fois, posée en CSS et
+// déplacée par une animation que la carte graphique gère seule (rien à redessiner).
+function useGrain() {
+  useEffect(() => {
+    const c = document.createElement('canvas'); c.width = c.height = 160
+    const g = c.getContext('2d')!, img = g.createImageData(160, 160)
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 34 }
+    g.putImageData(img, 0, 0)
+    document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`)
+  }, [])
+}
+
 export default function Film() {
+  useGrain()
+  // Avec un clip : une vraie <video> (décodée et affichée par la carte graphique),
+  // au lieu de la redessiner à chaque image dans un canevas.
+  if (config.clip) {
+    return (
+      <>
+        <video className="film" src={config.clip} autoPlay muted loop playsInline preload="auto" aria-hidden="true" disablePictureInPicture />
+        <div className="film-grain" aria-hidden="true" />
+        <div className="film-veil" aria-hidden="true" />
+      </>
+    )
+  }
+  return <FakeFilm />
+}
+
+/** Sans clip : un faux film de nuit (lumières floues), dessiné dans un canevas. */
+function FakeFilm() {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -46,12 +75,7 @@ export default function Film() {
       ctx.beginPath(); ctx.ellipse(W * 0.78 - sway, H * 1.08, W * 0.16, H * 0.5, 0, 0, 6.283); ctx.fill()
     }
 
-    let video: HTMLVideoElement | null = null
-    if (config.clip) {
-      video = Object.assign(document.createElement('video'), { src: config.clip, muted: true, loop: true, playsInline: true, autoplay: true })
-      video.setAttribute('playsinline', '')
-      video.play().catch(() => {})
-    }
+    const video = null as HTMLVideoElement | null // (le clip passe par la <video> au-dessus)
     const drawVideo = () => {
       if (!video || !video.videoWidth) return false
       const s = Math.max(W / video.videoWidth, H / video.videoHeight), dw = video.videoWidth * s, dh = video.videoHeight * s

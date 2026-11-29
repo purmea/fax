@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { Pause, Play } from "lucide-react"
-import { renderToString } from "react-dom/server"
 
 import { Button } from "@/components/ui/button"
 
@@ -100,7 +99,8 @@ export function IconCloud({
         } else {
           // Handle SVG icons
           offCtx.scale(0.4, 0.4)
-          const svgString = renderToString(item as React.ReactElement)
+          // icônes passées en texte SVG (évite d'embarquer react-dom/server)
+          const svgString = typeof item === "string" ? item : ""
           const img = new Image()
           img.src = "data:image/svg+xml;base64," + btoa(svgString)
           img.onload = () => {

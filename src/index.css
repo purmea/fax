@@ -62,7 +62,10 @@ img { max-width: 100%; display: block; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Film */
-.film { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; display: block; }
+.film { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; display: block; object-fit: cover; background: #050506; }
+.film-grain { position: fixed; inset: -160px; z-index: 0; pointer-events: none; background: var(--grain); mix-blend-mode: overlay; opacity: .9; animation: grain .6s steps(5) infinite; will-change: transform; }
+@keyframes grain { 0% { transform: translate(0, 0) } 20% { transform: translate(-61px, 37px) } 40% { transform: translate(43px, -88px) } 60% { transform: translate(-97px, -23px) } 80% { transform: translate(71px, 92px) } 100% { transform: translate(-12px, 55px) } }
+@media (prefers-reduced-motion: reduce) { .film-grain { animation: none; } }
 .film-veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(0, 0, 0, .65) 100%), var(--veil); }
 .film-veil::after { content: ""; position: absolute; inset: 0; background: var(--dim); opacity: 0; transition: opacity .8s ease; }
 .past-intro .film-veil::after { opacity: 1; }
@@ -259,6 +262,8 @@ a.dc-act:hover { background: var(--hair); }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
 .stack__cloud { display: grid; place-items: center; }
 .stack__cloud canvas { max-width: 100%; height: auto; }
+.stack__cloud .when-visible { width: min(400px, 100%); aspect-ratio: 1; display: grid; place-items: center; }
+.place__globe .when-visible { position: absolute; inset: 0; }
 .stack__list { list-style: none; margin: 0; padding: 0; }
 .stack__list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--hair); }
 .stack__list li:last-child { border-bottom: 1px solid var(--hair); }
