@@ -38,7 +38,7 @@ The profile uses [Lanyard](https://github.com/Phineas/lanyard): status, custom s
 ### View counter
 
 The total number of views is kept by `api/views.ts` (a Vercel function) in a free Upstash Redis database.
-Vercel → your project → **Storage** → **Create** → **Upstash for Redis** (free plan) → connect it to this project, then redeploy.
+Vercel → your project → **Storage** → **Create** → **Upstash for Redis** or **Redis** (free plan) → connect it to this project, then redeploy.
 Vercel adds the keys to the project by itself (they stay on the server). Until then, the counter stays hidden.
 
 ## Deploy (Vercel)

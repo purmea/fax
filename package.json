@@ -17,6 +17,7 @@
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "redis": "^4.7.0",
     "simple-icons": "^16.38.1"
   },
   "devDependencies": {
