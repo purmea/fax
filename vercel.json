@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/ly", "destination": "/index.html" },
+    { "source": "/ly/", "destination": "/index.html" }
+  ]
+}

@@ -5,7 +5,7 @@ import { config } from '@/config'
 // et léger scintillement. Sans clip, un faux film de nuit (lumières floues).
 // Grain : une petite texture de bruit, calculée une seule fois, posée en CSS et
 // déplacée par une animation que la carte graphique gère seule (rien à redessiner).
-function useGrain() {
+export function useGrain() {
   useEffect(() => {
     const c = document.createElement('canvas'); c.width = c.height = 160
     const g = c.getContext('2d')!, img = g.createImageData(160, 160)

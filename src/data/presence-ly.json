@@ -1,0 +1,62 @@
+{
+ "kv": {},
+ "discord_user": {
+  "avatar": "fb4af8b612f83f9c9db33cfe8a106397",
+  "avatar_decoration_data": {
+   "asset": "a_c3cffc19e9784f7d0b005eecdf1b566e",
+   "expires_at": null,
+   "sku_id": "1212569433839636530"
+  },
+  "bot": false,
+  "collectibles": {
+   "nameplate": {
+    "asset": "nameplates/nameplates/cherry_blossoms/",
+    "expires_at": null,
+    "label": "COLLECTIBLES_NAMEPLATES_CHERRY_BLOSSOMS_A11Y",
+    "palette": "berry",
+    "sku_id": "1349849614102036581"
+   }
+  },
+  "discriminator": "0",
+  "display_name": "𝕷𝖞",
+  "display_name_styles": {
+   "colors": [],
+   "effect_id": 1,
+   "font_id": 17
+  },
+  "global_name": "𝕷𝖞",
+  "id": "1105536599267221607",
+  "primary_guild": {
+   "badge": "ba4666ec684b28253c036851b97de8a9",
+   "identity_enabled": true,
+   "identity_guild_id": "1313911898122616832",
+   "tag": "sin"
+  },
+  "public_flags": 128,
+  "username": "starx_lvq"
+ },
+ "activities": [
+  {
+   "content_classification": {
+    "data": null,
+    "loaded": true
+   },
+   "created_at": 1795957460461,
+   "id": "fdd21dfcc52275a",
+   "name": "Wallpaper Engine",
+   "official_game_id": null,
+   "timestamps": {
+    "start": 1795956514000
+   },
+   "type": 0
+  }
+ ],
+ "discord_status": "idle",
+ "active_on_discord_web": true,
+ "active_on_discord_desktop": false,
+ "active_on_discord_mobile": false,
+ "active_on_discord_embedded": false,
+ "active_on_discord_vr": false,
+ "listening_to_spotify": false,
+ "spotify": null
+}
