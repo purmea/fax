@@ -9,7 +9,9 @@ const at = (f: string) => `${import.meta.env.BASE_URL}${f}` // chemin depuis la 
 
 export const ly = {
   // Le mot de l'intro (lettres découpées, on plonge dans la dernière).
-  name: 'LY',
+  name: 'ly',
+  // centre visuel du mot et point plein du « y » où l'on plonge (en fraction de la taille des lettres)
+  focus: { mid: 0.3, dive: 0.1 },
   // La phrase sous l'intro (le nom de son clip).
   tagline: 'to simply exist just because one’s been born…',
   // La phrase en grand au milieu de la page (sous-titre de son clip).

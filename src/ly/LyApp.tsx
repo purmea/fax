@@ -9,6 +9,7 @@ import Elsewhere from '@/sections/Elsewhere'
 import { useSmoothScroll } from '@/hooks/useSmoothScroll'
 import { SiteProvider } from '@/site'
 import { ly, lySite } from './config'
+import FilmStrip from './FilmStrip'
 import './ly.css'
 
 // La page de LY : même structure que la page principale (clip en fond, entrée
@@ -68,7 +69,6 @@ function Gate({ onEnter }: { onEnter: () => void }) {
         <motion.button type="button" className="gate ly-gate" onClick={enter} autoFocus aria-label="Enter with sound"
           exit={{ opacity: 0 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
           <span className="gate__name">{ly.name}</span>
-          <span className="ly-gate__quote">{ly.tagline}</span>
           <span className="gate__hint">{matchMedia('(pointer: coarse)').matches ? 'tap' : 'click'} to enter</span>
         </motion.button>
       )}
@@ -131,7 +131,7 @@ export default function LyApp() {
       </header>
 
       <main id="top">
-        <Intro name={ly.name} tagline={ly.tagline} stretch={false} />
+        <Intro name={ly.name} tagline={ly.tagline} stretch={false} focus={ly.focus} />
 
         <section className="chapter" aria-labelledby="ly-h-presence">
           <h2 id="ly-h-presence" className="chapter__title">Right now</h2>
@@ -139,6 +139,8 @@ export default function LyApp() {
         </section>
 
         <Interlude text={ly.interlude} />
+
+        <FilmStrip />
 
         <section className="chapter" aria-labelledby="ly-h-place">
           <h2 id="ly-h-place" className="chapter__title">Where he is</h2>
@@ -152,7 +154,7 @@ export default function LyApp() {
       </main>
 
       <footer className="end">
-        <Outro name={ly.name} stretch={false}>
+        <Outro name={ly.name} stretch={false} focus={ly.focus}>
           <p className="end__fine ly-serif">{ly.tagline}</p>
           <a href="#top" className="end__top">Back to top</a>
         </Outro>

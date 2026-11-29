@@ -16,7 +16,10 @@ const BASE = 640
 const DEPTH = 70 // agrandissement maximal pendant la plongée
 const G = glyphs.glyphs as Record<string, { d: string; adv: number }>
 
-function Letters({ mode, children, name = config.name, stretch = true }: { mode: 'intro' | 'outro'; children?: ReactNode; name?: string; stretch?: boolean }) {
+// mid : hauteur (fraction de la taille) du centre visuel du mot au-dessus de la ligne de base ;
+// dive : hauteur du point plein de la dernière lettre où l'on plonge. (Utilisés sans étirement.)
+type Focus = { mid: number; dive: number }
+function Letters({ mode, children, name = config.name, stretch = true, focus = { mid: 0.36, dive: 0.36 } }: { mode: 'intro' | 'outro'; children?: ReactNode; name?: string; stretch?: boolean; focus?: Focus }) {
   const svg = useRef<SVGSVGElement>(null)
   const group = useRef<SVGGElement>(null)
   const section = useRef<HTMLElement>(null)
@@ -68,14 +71,14 @@ function Letters({ mode, children, name = config.name, stretch = true }: { mode:
       // l'échelle uniforme, plafonnée, ligne de base fixe (mots courts comme LY).
       const k = stretch ? 920 / total : Math.min(920 / total, 1.15)
       // sans étirement : capitales centrées verticalement (centre à 525, comme le cadrage)
-      const baseline = stretch ? BASE : 525 + SIZE * 0.36 * k
+      const baseline = stretch ? BASE : 525 + SIZE * focus.mid * k
       g.setAttribute('transform', stretch
         ? `translate(${500 - (total * k) / 2} 0) scale(${k} 1)`
         : `translate(${500 - (total * k) / 2} ${baseline - BASE * k}) scale(${k})`)
       const last = letters.length - 1
       view.cx = 500 - (total * k) / 2 + (xs[last] + widths[last] / 2) * k
       // on plonge au milieu de la dernière lettre (minuscule : hauteur d'x ; capitale : mi-hauteur)
-      view.cy = stretch ? BASE - SIZE * 0.265 : baseline - SIZE * 0.36 * k
+      view.cy = stretch ? BASE - SIZE * 0.265 : baseline - SIZE * focus.dive * k
     }
 
     const onScroll = () => {
@@ -120,7 +123,7 @@ function Letters({ mode, children, name = config.name, stretch = true }: { mode:
     addEventListener('resize', refit)
     addEventListener('scroll', onScroll, { passive: true })
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', refit); removeEventListener('scroll', onScroll) }
-  }, [mode, name, stretch])
+  }, [mode, name, stretch, focus.mid, focus.dive])
 
   return (
     <section ref={section} className={`intro intro--${mode}`} aria-label={name}>
@@ -144,11 +147,11 @@ function Letters({ mode, children, name = config.name, stretch = true }: { mode:
   )
 }
 
-export default function Intro({ name = config.name, tagline = config.tagline, stretch = true }: { name?: string; tagline?: string; stretch?: boolean }) {
+export default function Intro({ name = config.name, tagline = config.tagline, stretch = true, focus }: { name?: string; tagline?: string; stretch?: boolean; focus?: Focus }) {
   return (
     <>
       <h1 className="sr-only">{name}</h1>
-      <Letters mode="intro" name={name} stretch={stretch}>
+      <Letters mode="intro" name={name} stretch={stretch} focus={focus}>
         {tagline && <DiaTextReveal text={tagline} className="intro__tagline" delay={1.1} duration={1.6} />}
         <span className="intro__hint" aria-hidden="true"><i />scroll</span>
       </Letters>
@@ -157,6 +160,6 @@ export default function Intro({ name = config.name, tagline = config.tagline, st
 }
 
 /** La fin de page : l'intro à l'envers. */
-export function Outro({ children, name, stretch }: { children?: ReactNode; name?: string; stretch?: boolean }) {
-  return <Letters mode="outro" name={name} stretch={stretch}>{children}</Letters>
+export function Outro({ children, name, stretch, focus }: { children?: ReactNode; name?: string; stretch?: boolean; focus?: Focus }) {
+  return <Letters mode="outro" name={name} stretch={stretch} focus={focus}>{children}</Letters>
 }
