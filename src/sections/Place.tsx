@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react'
 import WhenVisible from '@/components/WhenVisible'
-import { config } from '@/config'
+import { useSite } from '@/site'
 import { useNow } from '@/hooks/useNow'
 import { useWeather } from '@/hooks/useWeather'
 import WeatherIcon from '@/components/WeatherIcon'
@@ -13,7 +13,7 @@ const Globe = lazy(() => import('@/components/ui/globe').then((m) => ({ default:
 // Où je suis, et quelle heure il est chez moi (globe Magic UI / cobe).
 export default function Place({ dark }: { dark: boolean }) {
   const now = useNow(1000)
-  const { place } = config
+  const { place } = useSite()
   const w = useWeather(place.lat, place.lon, place.tz)
   // L'heure prend la couleur du ciel de Paris à cet instant (nuit, aube, jour, crépuscule).
   const sky = skyGradient(now, place.lat, place.lon, dark)
@@ -43,7 +43,7 @@ export default function Place({ dark }: { dark: boolean }) {
     <div className="place">
       <div className="place__text">
         <p className="place__time" data-phase={sky.phase}><span className="place__digits" style={{ backgroundImage: sky.image }}>{time}</span><small>{sec}</small></p>
-        <p className="place__date">{date}, {place.city}</p>
+        <p className="place__date">{date}{place.city && `, ${place.city}`}</p>
         <AnimatePresence>
           {w && (
             <motion.p className="place__wx" initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 220, damping: 26 }}>

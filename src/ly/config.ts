@@ -1,26 +1,45 @@
-// La page de LY (le site à l'adresse /ly). Même style que la page principale,
-// contenu différent : tout vient de son Discord, en direct (via Lanyard).
+// La page de LY (le site à l'adresse /ly). Même structure que la page principale,
+// avec son clip, sa musique (le son du clip) et son Discord en direct (via Lanyard).
 // Pour changer quelque chose, c'est ici.
+import type { Site } from '@/site'
+import type { Presence } from '@/hooks/useLanyard'
+import saved from '@/data/presence-ly.json'
 
 const at = (f: string) => `${import.meta.env.BASE_URL}${f}` // chemin depuis la racine du site
 
 export const ly = {
   // Le mot de l'intro (lettres découpées, on plonge dans la dernière).
   name: 'LY',
+  // La phrase sous l'intro (le nom de son clip).
+  tagline: 'to simply exist just because one’s been born…',
+  // La phrase en grand au milieu de la page (sous-titre de son clip).
+  interlude: '…and keep winning until I obtain my dream.',
+}
 
-  // Son identifiant Discord. Il doit être sur le serveur Lanyard (discord.gg/lanyard)
-  // pour que le direct marche — c'est déjà le cas.
+export const lySite: Site = {
+  // Son clip (public/ly/clip.mp4) : en fond, dans les lettres des liens, et son son.
+  clip: at('ly/clip.mp4'),
+
+  // Son identifiant Discord (il est déjà sur le serveur Lanyard, le direct marche).
   discordId: '1105536599267221607',
+  discordHandle: 'starx_lvq',
+  discordInvite: '',
+  saved: saved as unknown as Presence,
 
-  // Sa couleur (tirée de la plaque « cerisiers » de son profil Discord).
-  accent: '#ff4f8b',
+  // Ce que Discord ne donne pas : ses badges en image, et les images de secours.
+  profile: {
+    pronouns: '',
+    bio: '',
+    badges: [{ label: 'HypeSquad Brilliance', image: at('ly/hypesquad-brilliance.png') }],
+    hideFlags: true,
+    avatarFallback: at('ly/avatar.png'),
+    decorationFallback: at('ly/decoration.png'),
+  },
 
-  // Images gardées sur le site (affichées avant le direct et si Discord ne répond pas).
-  avatar: at('ly/avatar.png'),
-  decoration: at('ly/decoration.png'),
-  brilliance: at('ly/hypesquad-brilliance.png'),
-  tag: at('ly/tag-sin.png'),
+  // Son heure et sa date (section « Where he is »). Fuseau à vérifier ; la ville
+  // reste vide tant qu'on ne la connaît pas.
+  place: { city: '', tz: 'Europe/Paris', lat: 48.8566, lon: 2.3522 },
 
   // Ses autres comptes (Instagram, TikTok…) : { label, href, handle }. Discord est ajouté tout seul.
-  links: [] as { label: string; href: string; handle: string }[],
+  links: [],
 }

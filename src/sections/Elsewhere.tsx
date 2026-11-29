@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { config } from '@/config'
+import { useSite } from '@/site'
 import ClipText from '@/components/ClipText'
 
 // L'index des liens : une ligne énorme par compte, séparées par des traits fins.
 // Au survol, le clip joue à l'intérieur des lettres, le fond s'éclaire et une
 // flèche apparaît.
 export default function Elsewhere() {
+  const site = useSite()
   const links = [
-    ...(config.discordId ? [{ label: 'Discord', href: `https://discord.com/users/${config.discordId}`, handle: 'qb_f' }] : []),
-    ...config.links,
+    ...(site.discordId ? [{ label: 'Discord', href: `https://discord.com/users/${site.discordId}`, handle: site.discordHandle }] : []),
+    ...site.links,
   ]
   const [hot, setHot] = useState<number | null>(null)
   if (!links.length) return null

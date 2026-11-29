@@ -173,6 +173,7 @@ a.dc-act:hover { background: var(--hair); }
 .pf .dc-avatar { width: 112px; height: 112px; }
 .pf .dc-avatar img { box-shadow: 0 0 0 1px var(--hair); }
 .pf .dc-status { display: none; }
+.dc-deco { position: absolute; inset: -10%; width: 120%; height: 120%; pointer-events: none; }
 .pf__id { display: grid; gap: 10px; min-width: 0; }
 .pf__name { margin: 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-weight: 900; font-stretch: 125%; font-size: clamp(40px, 5.6vw, 76px); line-height: .92; letter-spacing: -0.05em; }
 .pf__name > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

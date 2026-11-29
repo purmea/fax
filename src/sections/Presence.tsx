@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { config } from '@/config'
+import { useSite } from '@/site'
 import { FLAG_BADGES, assetUrl, avatarUrl, memberSince, useLanyard, type Activity, type Presence as P } from '@/hooks/useLanyard'
 import { clock, useNow } from '@/hooks/useNow'
-import saved from '@/data/presence.json'
 import ClipText from '@/components/ClipText'
 import glyphs from '@/data/glyphs.json'
 
@@ -24,10 +23,14 @@ const VERB: Record<number, string> = { 0: 'Playing', 1: 'Streaming', 2: 'Listeni
 const swap = { initial: { opacity: 0, filter: 'blur(6px)', y: 6 }, animate: { opacity: 1, filter: 'blur(0px)', y: 0 }, exit: { opacity: 0, filter: 'blur(6px)', y: -6 }, transition: { type: 'spring', stiffness: 260, damping: 28 } } as const
 
 function Avatar({ u, status }: { u: P['discord_user']; status: P['discord_status'] }) {
+  const site = useSite()
   const [src, setSrc] = useState(() => avatarUrl(u, 256))
+  const deco = (u as { avatar_decoration_data?: { asset: string } | null }).avatar_decoration_data?.asset
   return (
     <div className="dc-avatar">
-      <img src={src} alt={`${u.global_name || u.username}'s avatar`} onError={() => setSrc(config.profile.avatarFallback)} />
+      <img src={src} alt={`${u.global_name || u.username}'s avatar`} onError={() => setSrc(site.profile.avatarFallback)} />
+      {/* décoration d'avatar Discord (cadre animé), si la personne en a une */}
+      {deco && <img className="dc-deco" src={`https://cdn.discordapp.com/avatar-decoration-presets/${deco}.png?size=240&passthrough=true`} alt="" onError={(e) => { if (site.profile.decorationFallback) e.currentTarget.src = site.profile.decorationFallback }} />}
       <span className={`dc-status dc-status--${status}`} title={STATUS[status].label} aria-label={STATUS[status].label} />
     </div>
   )
@@ -78,7 +81,8 @@ function Setup() {
 }
 
 export default function Presence() {
-  const state = useLanyard(config.discordId, saved as unknown as P)
+  const site = useSite()
+  const state = useLanyard(site.discordId, site.saved)
   const now = useNow(1000)
   const [copied, setCopied] = useState(false)
   const [hot, setHot] = useState(false)
@@ -95,10 +99,10 @@ export default function Presence() {
 
   const p = state.data
   const u = p.discord_user
-  const { profile } = config
+  const { profile } = site
   const custom = p.activities.find((a) => a.type === 4)
   const games = p.activities.filter((a) => a.type !== 4 && a.type !== 2)
-  const flags = FLAG_BADGES.filter(([bit]) => ((u.public_flags ?? 0) & bit) === bit)
+  const flags = site.profile.hideFlags ? [] : FLAG_BADGES.filter(([bit]) => ((u.public_flags ?? 0) & bit) === bit)
   const tag = u.primary_guild?.identity_enabled !== false && u.primary_guild?.tag ? u.primary_guild : null
   const joined = memberSince(u.id)
   const since = joined.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -168,7 +172,7 @@ export default function Presence() {
               ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
               : <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg>}
           </button>
-          {config.discordInvite && <a className="pf__btn" href={config.discordInvite} target="_blank" rel="noreferrer">Server</a>}
+          {site.discordInvite && <a className="pf__btn" href={site.discordInvite} target="_blank" rel="noreferrer">Server</a>}
         </div>
       </div>
 

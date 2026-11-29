@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { config } from '@/config'
+import { useSite } from '@/site'
 import glyphs from '@/data/glyphs.json'
 
 // Un mot dessiné avec les contours de la police (src/data/glyphs.json), rempli
@@ -11,17 +11,22 @@ const UPM = glyphs.upm
 const TRACK = -0.055 // espacement des lettres, en em (comme le reste des gros titres)
 const ASC = 0.74, DESC = 0.22 // place au-dessus / sous la ligne de base, en em
 
-let shared: HTMLVideoElement | null = null
-const clip = () => {
-  if (!shared && config.clip) {
-    shared = Object.assign(document.createElement('video'), { src: config.clip, muted: true, loop: true, playsInline: true, preload: 'auto' })
-    shared.setAttribute('playsinline', '')
+// une seule <video> par clip, partagée par tous les mots
+const shared = new Map<string, HTMLVideoElement>()
+const users = new Map<string, number>()
+const clipFor = (src: string | null) => {
+  if (!src) return null
+  let v = shared.get(src)
+  if (!v) {
+    v = Object.assign(document.createElement('video'), { src, muted: true, loop: true, playsInline: true, preload: 'auto' })
+    v.setAttribute('playsinline', '')
+    shared.set(src, v)
   }
-  return shared
+  return v
 }
-let users = 0
 
 export default function ClipText({ text, active }: { text: string; active: boolean }) {
+  const src = useSite().clip
   const box = useRef<HTMLSpanElement>(null)
   const cv = useRef<HTMLCanvasElement>(null)
   const on = useRef(active)
@@ -30,7 +35,9 @@ export default function ClipText({ text, active }: { text: string; active: boole
   useEffect(() => {
     const canvas = cv.current!, ctx = canvas.getContext('2d')!, el = box.current!
     const paths = [...text].map((c) => ({ p: new Path2D(G[c]?.d ?? ''), adv: G[c]?.adv ?? UPM * 0.5 }))
-    const video = clip()
+    const video = clipFor(src)
+    const key = src ?? ''
+    const dec = () => { const n = (users.get(key) ?? 1) - 1; users.set(key, Math.max(0, n)); return n }
     let size = 0, w = 0, h = 0, mix = 0, raf = 0
     const dpr = Math.min(2, devicePixelRatio || 1)
 
@@ -91,11 +98,11 @@ export default function ClipText({ text, active }: { text: string; active: boole
       if (Math.abs(target - mix) < 0.01) mix = target
       draw()
       raf = mix > 0 || on.current ? requestAnimationFrame(tick) : 0
-      if (!raf && video && --users <= 0) { users = 0; video.pause() }
+      if (!raf && video && dec() <= 0) video.pause()
     }
     const start = () => {
       if (raf) return
-      if (video) { users++; video.play().catch(() => {}) }
+      if (video) { users.set(key, (users.get(key) ?? 0) + 1); video.play().catch(() => {}) }
       raf = requestAnimationFrame(tick)
     }
     ;(el as unknown as { __start: () => void }).__start = start
@@ -107,8 +114,8 @@ export default function ClipText({ text, active }: { text: string; active: boole
     const mo = new MutationObserver(() => draw())
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     layout()
-    return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); if (raf && video && --users <= 0) video.pause() }
-  }, [text])
+    return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); if (raf && video && dec() <= 0) video.pause() }
+  }, [text, src])
 
   useEffect(() => { if (active) (box.current as unknown as { __start?: () => void })?.__start?.() }, [active])
 

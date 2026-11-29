@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { config } from '@/config'
+import { useSite } from '@/site'
 
-// Le film plein écran derrière tout le site : ton clip (config.clip), avec grain
+// Le film plein écran derrière tout le site : le clip de la page (site.clip), avec grain
 // et léger scintillement. Sans clip, un faux film de nuit (lumières floues).
 // Grain : une petite texture de bruit, calculée une seule fois, posée en CSS et
 // déplacée par une animation que la carte graphique gère seule (rien à redessiner).
@@ -17,12 +17,13 @@ export function useGrain() {
 
 export default function Film() {
   useGrain()
+  const { clip } = useSite()
   // Avec un clip : une vraie <video> (décodée et affichée par la carte graphique),
   // au lieu de la redessiner à chaque image dans un canevas.
-  if (config.clip) {
+  if (clip) {
     return (
       <>
-        <video className="film" src={config.clip} autoPlay muted loop playsInline preload="auto" aria-hidden="true" disablePictureInPicture />
+        <video id="film" className="film" src={clip} autoPlay muted loop playsInline preload="auto" aria-hidden="true" disablePictureInPicture />
         <div className="film-grain" aria-hidden="true" />
         <div className="film-veil" aria-hidden="true" />
       </>
