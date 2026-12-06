@@ -260,9 +260,9 @@ a.dc-act:hover { background: var(--hair); }
 .views__note strong { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Langages */
-/* In motion : un donut 3D en ASCII, calculé en direct */
-.ascii { display: grid; place-items: center; padding-block: 2vh 4vh; }
-.ascii__out { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(9px, 1.25vw, 15px); line-height: 1.05; letter-spacing: .02em; white-space: pre; color: var(--fg); text-shadow: 0 0 18px color-mix(in srgb, var(--fg) 35%, transparent); }
+/* In motion : pluie de caractères façon « Matrix » */
+.ascii { position: relative; width: 100%; max-width: 980px; margin-inline: auto; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--bg) 70%, #000); box-shadow: inset 0 0 0 1px var(--hair), 0 40px 120px -50px rgba(0,0,0,.7); }
+.ascii__rain { display: block; width: 100%; height: 100%; }
 
 /* D'où j'écris */
 .place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
