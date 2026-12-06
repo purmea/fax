@@ -5,7 +5,7 @@ import Gate from '@/components/Gate'
 import Film from '@/components/Film'
 import Intro, { Outro } from '@/sections/Intro'
 import Presence from '@/sections/Presence'
-import Stack from '@/sections/Stack'
+import Terminal from '@/sections/Terminal'
 import Views from '@/sections/Views'
 import Place from '@/sections/Place'
 import Elsewhere from '@/sections/Elsewhere'
@@ -49,8 +49,8 @@ export default function App() {
         <Views />
 
         <section className="chapter" aria-labelledby="h-stack">
-          <h2 id="h-stack" className="chapter__title">What I write</h2>
-          <Stack dark={dark} />
+          <h2 id="h-stack" className="chapter__title">Notes to self</h2>
+          <Terminal />
         </section>
 
         <section className="chapter" aria-labelledby="h-place">

@@ -1,5 +1,3 @@
-import { siTypescript, siPython, siRust, siLua, siReact, siNodedotjs, siVite, siTailwindcss, siGit, siGithub, siLinux, siDocker, siFigma, siNeovim, siJavascript, siHtml5, siCss, siPostgresql, siSupabase, siVercel, siBun, siCplusplus } from 'simple-icons'
-
 // ─────────────────────────────────────────────────────────────────────────
 //  Everything about you is set here.
 // ─────────────────────────────────────────────────────────────────────────
@@ -42,15 +40,16 @@ export const config = {
   // Where you are (for the globe and the clock)
   place: { city: 'Paris', tz: 'Europe/Paris', lat: 48.8566, lon: 2.3522 },
 
-  // Favourite languages: display name, icon (imported from simple-icons at the top), a short note
-  languages: [
-    { name: 'TypeScript', icon: siTypescript, note: 'every day' },
-    { name: 'Python', icon: siPython, note: 'to automate everything' },
-    { name: 'Rust', icon: siRust, note: 'still learning' },
-    { name: 'Lua', icon: siLua, note: 'old scripts' },
+  // The terminal lines that type themselves out (write whatever you want — punchlines, thoughts…).
+  terminal: [
+    'i build things at 3am and regret the css at noon.',
+    'ship it. fix it live. that is the workflow.',
+    'half of this site is held together by vibes.',
+    'i do not have a stack, i have a mood.',
+    'if it works i will not touch it. if it breaks i made it.',
+    'talk is cheap. show me the commit.',
   ],
-  // Other tools spinning in the icon cloud
-  stack: [siReact, siNodedotjs, siVite, siTailwindcss, siGit, siGithub, siLinux, siDocker, siFigma, siNeovim, siJavascript, siHtml5, siCss, siPostgresql, siSupabase, siVercel, siBun, siCplusplus],
+
 
   // Your accounts (shown under Connections and in the footer). Empty: nothing is shown.
   // Example: { label: 'Instagram', href: 'https://instagram.com/your_name', handle: '@your_name' },
