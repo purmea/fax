@@ -1,22 +1,18 @@
 {
  "kv": {},
  "discord_user": {
-  "avatar": "8dbce972b6dada13e3eb4acde3fbdb23",
+  "avatar": "309b91ceeddbac927c077c86814e8912",
   "avatar_decoration_data": null,
   "bot": false,
   "collectibles": null,
   "discriminator": "0",
-  "display_name": "vdo",
-  "display_name_styles": {
-   "colors": [],
-   "effect_id": 1,
-   "font_id": 11
-  },
-  "global_name": "vdo",
+  "display_name": "fund",
+  "display_name_styles": null,
+  "global_name": "fund",
   "id": "725448887564894218",
   "primary_guild": null,
   "public_flags": 0,
-  "username": "qb_f"
+  "username": "fundxxx"
  },
  "activities": [],
  "discord_status": "offline",

@@ -20,7 +20,7 @@ export type Site = {
 export const mainSite: Site = {
   clip: config.clip,
   discordId: config.discordId,
-  discordHandle: 'qb_f',
+  discordHandle: 'fundxxx',
   discordInvite: config.discordInvite,
   saved: saved as unknown as Presence,
   profile: config.profile,
