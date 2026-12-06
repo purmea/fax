@@ -260,18 +260,10 @@ a.dc-act:hover { background: var(--hair); }
 .views__note strong { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Langages */
-.term { max-width: 760px; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--bg) 82%, #000); box-shadow: inset 0 0 0 1px var(--hair), 0 40px 120px -50px rgba(0,0,0,.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace; }
-.term__bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--hair); }
-.term__bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--hair); }
-.term__bar i:first-child { background: #ff5f57; } .term__bar i:nth-child(2) { background: #febc2e; } .term__bar i:nth-child(3) { background: #28c840; }
-.term__bar span { margin-left: 8px; font-size: 12px; color: var(--fg-3); letter-spacing: .02em; }
-.term__body { padding: 22px 20px; min-height: 230px; max-height: 230px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; }
-.term__line { margin: 0; display: flex; gap: 12px; font-size: clamp(16px, 2vw, 22px); line-height: 1.4; color: var(--fg); overflow-wrap: anywhere; }
-.term__line--past { color: var(--fg-3); }
-.term__prompt { color: var(--up); flex: none; }
-.term__caret { display: inline-block; width: .55em; height: 1.1em; margin-left: 2px; background: var(--fg); transform: translateY(.14em); animation: term-blink 1s steps(1) infinite; }
-@keyframes term-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .term__caret { animation: none; } }
+/* In motion : le clip rejoué en caractères (art ASCII) */
+.ascii { width: 100%; max-width: 980px; margin-inline: auto; border-radius: 14px; overflow: hidden; background: #050506; box-shadow: inset 0 0 0 1px var(--hair), 0 40px 120px -50px rgba(0,0,0,.7); aspect-ratio: 16 / 9; display: grid; place-items: center; }
+.ascii__out { margin: 0; width: 100%; height: 100%; display: grid; place-items: center; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(5px, 1.15vw, 11px); line-height: 1; letter-spacing: 0; white-space: pre; color: var(--fg); background: #050506; }
+:root:not(.dark) .ascii, :root:not(.dark) .ascii__out { background: #f3f0ea; }
 
 /* D'où j'écris */
 .place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
