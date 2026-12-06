@@ -34,7 +34,7 @@ export const config = {
     bio: '', // empty: the Bio section is hidden
     // Badges shown next to the username (images in public/discord/). Official
     // badges (Active Developer, HypeSquad…) are added automatically from Lanyard.
-    badges: [{ label: 'Early Supporter', image: 'discord/early-supporter.png' }],
+    badges: [{ label: 'HypeSquad Events', image: 'discord/hypesquad-events.png' }],
     // Fallback image if the Discord avatar fails to load
     avatarFallback: 'discord/avatar.png',
   },
