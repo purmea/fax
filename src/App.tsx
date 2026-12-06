@@ -49,7 +49,7 @@ export default function App() {
         <Views />
 
         <section className="chapter" aria-labelledby="h-stack">
-          <h2 id="h-stack" className="chapter__title">In motion</h2>
+          <h2 id="h-stack" className="sr-only">i am the resurrection and the life</h2>
           <Ascii />
         </section>
 

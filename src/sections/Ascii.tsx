@@ -1,81 +1,75 @@
 import { useEffect, useRef } from 'react'
 
-// Une pluie de caractères façon « Matrix » : des colonnes qui tombent, la tête
-// vive, la traîne qui s'efface. Dans les tons du site. Dessinée sur un canevas
-// (fluide), et seulement animée quand la section est à l'écran.
-const GLYPHS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789<>[]{}/\\=+*#$%&xX_?!:;·░▒▓'
+// « i am the resurrection and the life » : la phrase remplit une grille, mais la
+// plupart des lettres sont cachées. Elles apparaissent et disparaissent sans
+// cesse ; plus on descend, plus elles restent, jusqu'à ce que la phrase se lise
+// entièrement en bas. Pas de fond, dans la couleur du texte du site.
+const PHRASE = 'i am the resurrection and the life '
 
 export default function Ascii() {
+  const pre = useRef<HTMLPreElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
-  const cv = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const host = wrap.current!, canvas = cv.current!
-    const ctx = canvas.getContext('2d')!
+    const out = pre.current!, host = wrap.current!
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let W = 0, H = 0, cols = 0, step = 16, drops: number[] = [], speed: number[] = []
-    let raf = 0, visible = false, last = 0
-    const dpr = Math.min(2, devicePixelRatio || 1)
-    const css = () => getComputedStyle(document.documentElement)
+    let cols = 46, rows = 60, grid: string[] = [], vis: Float32Array, raf = 0, visible = false, last = 0
 
-    const size = () => {
-      const r = host.getBoundingClientRect()
-      W = r.width; H = r.height
-      canvas.width = W * dpr; canvas.height = H * dpr
-      canvas.style.width = `${W}px`; canvas.style.height = `${H}px`
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      step = W < 640 ? 13 : 17
-      cols = Math.ceil(W / step)
-      drops = Array.from({ length: cols }, () => -Math.floor(Math.random() * (H / step)))
-      speed = Array.from({ length: cols }, () => 0.5 + Math.random() * 0.9)
-      ctx.font = `${step - 2}px ui-monospace, 'SF Mono', Menlo, Consolas, monospace`
-      ctx.textBaseline = 'top'
+    const build = () => {
+      cols = innerWidth < 640 ? 34 : 50
+      rows = Math.round(cols * 1.25)
+      grid = new Array(cols * rows)
+      vis = new Float32Array(cols * rows)
+      let k = 0
+      for (let i = 0; i < cols * rows; i++) {
+        const c = PHRASE[k % PHRASE.length]; k++
+        grid[i] = c === ' ' ? ' ' : c
+        vis[i] = Math.random()
+      }
     }
-    const frame = (t: number) => {
-      raf = visible ? requestAnimationFrame(frame) : 0
-      if (t - last < 55) return // ~18 images/s, assez pour la pluie
+    // chance qu'une lettre soit visible, selon la ligne : rare en haut, quasi sûre en bas
+    const target = (row: number) => {
+      const p = row / (rows - 1)
+      return 0.08 + p * p * 0.92
+    }
+    const render = () => {
+      let s = ''
+      for (let y = 0; y < rows; y++) {
+        const th = target(y)
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x
+          s += (grid[i] !== ' ' && vis[i] < th) ? grid[i] : ' '
+        }
+        s += '\n'
+      }
+      out.textContent = s
+    }
+    const tick = (t: number) => {
+      raf = visible ? requestAnimationFrame(tick) : 0
+      if (t - last < 110) return // ~9 images/s : les lettres clignotent sans s'agiter
       last = t
-      const s = css()
-      const bg = s.getPropertyValue('--bg').trim() || '#000'
-      const fg = s.getPropertyValue('--fg').trim() || '#fff'
-      // léger voile de fond : laisse une traîne derrière chaque caractère
-      ctx.fillStyle = color(bg, 0.16)
-      ctx.fillRect(0, 0, W, H)
-      for (let i = 0; i < cols; i++) {
-        const x = i * step, y = drops[i] * step
-        const g = GLYPHS[(Math.random() * GLYPHS.length) | 0]
-        ctx.fillStyle = color(fg, 1)            // tête vive
-        ctx.fillText(g, x, y)
-        ctx.fillStyle = color(fg, 0.35)         // caractère juste au-dessus, plus pâle
-        ctx.fillText(GLYPHS[(Math.random() * GLYPHS.length) | 0], x, y - step)
-        drops[i] += speed[i]
-        if (y > H && Math.random() > 0.975) { drops[i] = -2; speed[i] = 0.5 + Math.random() * 0.9 }
+      // une partie des lettres change d'état (apparaît / disparaît)
+      for (let n = 0; n < grid.length * 0.06; n++) {
+        const i = (Math.random() * grid.length) | 0
+        vis[i] = Math.random()
       }
-    }
-    // couleur (hex ou rgb) + alpha → rgba
-    const color = (c: string, a: number) => {
-      if (c.startsWith('#')) {
-        const n = c.length === 4 ? c.slice(1).split('').map((d) => d + d).join('') : c.slice(1)
-        const v = parseInt(n, 16)
-        return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`
-      }
-      return c.replace(/rgba?\(([^)]+)\)/, (_, p) => `rgba(${p.split(',').slice(0, 3).join(',')},${a})`)
+      render()
     }
 
-    size()
+    build(); render()
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting && !reduce
-      if (visible && !raf) raf = requestAnimationFrame(frame)
+      if (visible && !raf) raf = requestAnimationFrame(tick)
     }, { rootMargin: '150px' })
     io.observe(host)
-    addEventListener('resize', size)
-    if (reduce) { ctx.fillStyle = css().getPropertyValue('--bg'); ctx.fillRect(0, 0, W, H); for (let i = 0; i < cols; i++) frame(0) }
-    return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener('resize', size) }
+    const onResize = () => { build(); render() }
+    addEventListener('resize', onResize)
+    return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener('resize', onResize) }
   }, [])
 
   return (
-    <div ref={wrap} className="ascii" aria-hidden="true">
-      <canvas ref={cv} className="ascii__rain" />
+    <div ref={wrap} className="ascii" aria-label="i am the resurrection and the life">
+      <pre ref={pre} className="ascii__out" aria-hidden="true" />
     </div>
   )
 }
