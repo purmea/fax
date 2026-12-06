@@ -1,61 +1,69 @@
 import { useEffect, useRef } from 'react'
-import { useSite } from '@/site'
 
-// Le clip rejoué en caractères (art ASCII) : on lit la vidéo image par image dans
-// un petit canevas caché, et chaque bloc de pixels devient un caractère selon sa
-// luminosité. Animé seulement quand la section est à l'écran.
-const RAMP = ' .:-=+*#%@' // du plus sombre au plus clair
-const COLS = 110
+// Un donut 3D en ASCII (façon donut.c), calculé en direct : il tourne tout seul,
+// la lumière dessine son relief avec des caractères, et il s'incline vers la
+// souris. Animé seulement quand la section est à l'écran.
+const SHADE = '.,-~:;=!*#$@'
 
 export default function Ascii() {
-  const src = useSite().clip
   const pre = useRef<HTMLPreElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const out = pre.current!, host = wrap.current!
-    if (!src) return
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const video = Object.assign(document.createElement('video'), { src, muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous' })
-    video.setAttribute('playsinline', '')
-    const cv = document.createElement('canvas')
-    const ctx = cv.getContext('2d', { willReadFrequently: true })!
-    let cols = COLS, rows = 40, raf = 0, visible = false, last = 0
+    let W = 80, H = 40, A = 1, B = 0, raf = 0, visible = false, last = 0
+    let tx = 0, ty = 0, mx = 0, my = 0 // inclinaison voulue / actuelle (souris)
 
-    const fit = () => {
-      const ratio = (video.videoHeight && video.videoWidth) ? video.videoHeight / video.videoWidth : 0.56
-      cols = innerWidth < 640 ? 64 : COLS
-      rows = Math.round(cols * ratio * 0.5) // 0.5 : un caractère est ~2× plus haut que large
-      cv.width = cols; cv.height = rows
-    }
-    const draw = (t: number) => {
-      raf = visible ? requestAnimationFrame(draw) : 0
-      if (t - last < 55 || !video.videoWidth) return // ~18 images/s, suffisant et léger
+    const fit = () => { W = innerWidth < 640 ? 52 : 86; H = Math.round(W * 0.46) }
+    const frame = (t: number) => {
+      raf = visible ? requestAnimationFrame(frame) : 0
+      if (t - last < 33) return // ~30 images/s
       last = t
-      ctx.drawImage(video, 0, 0, cols, rows)
-      const px = ctx.getImageData(0, 0, cols, rows).data
-      let s = ''
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const i = (y * cols + x) * 4
-          const lum = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) / 255
-          s += RAMP[Math.min(RAMP.length - 1, (lum * RAMP.length) | 0)]
+      mx += (tx - mx) * 0.06; my += (ty - my) * 0.06
+      const a = A + my, b = B + mx
+      const z = new Float32Array(W * H), buf = new Array(W * H).fill(' ')
+      const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b)
+      const K2 = 5, K1 = (W * K2 * 3) / (8 * 3)
+      for (let th = 0; th < 6.283; th += 0.07) {
+        const ct = Math.cos(th), st = Math.sin(th)
+        for (let ph = 0; ph < 6.283; ph += 0.02) {
+          const cp = Math.cos(ph), sp = Math.sin(ph)
+          const cx = 2 + ct, cy = st // cercle (R2=2, R1=1)
+          const x = cx * (cB * cp + sA * sB * sp) - cy * cA * sB
+          const y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB
+          const zz = K2 + cA * cx * sp + cy * sA
+          const ooz = 1 / zz
+          const xp = (W / 2 + K1 * ooz * x) | 0
+          const yp = (H / 2 - K1 * 0.5 * ooz * y) | 0 // 0.5 : caractères 2× plus hauts que larges
+          const L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp)
+          if (L > 0 && xp >= 0 && xp < W && yp >= 0 && yp < H) {
+            const o = xp + yp * W
+            if (ooz > z[o]) { z[o] = ooz; buf[o] = SHADE[Math.min(SHADE.length - 1, (L * 8) | 0)] }
+          }
         }
-        s += '\n'
       }
+      let s = ''
+      for (let r = 0; r < H; r++) s += buf.slice(r * W, r * W + W).join('') + '\n'
       out.textContent = s
+      if (!reduce) { A += 0.04; B += 0.02 }
     }
-    const start = () => { fit(); if (!raf) raf = requestAnimationFrame(draw) }
-
-    video.addEventListener('loadedmetadata', fit)
+    const move = (e: PointerEvent) => {
+      const r = host.getBoundingClientRect()
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 1.2
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 1.2
+    }
+    fit()
     const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting && !reduce
-      if (visible) { video.play().catch(() => {}); start() } else { video.pause(); cancelAnimationFrame(raf); raf = 0 }
-    }, { rootMargin: '200px' })
+      visible = e.isIntersecting
+      if (visible && !raf) raf = requestAnimationFrame(frame)
+    }, { rootMargin: '150px' })
     io.observe(host)
     addEventListener('resize', fit)
-    return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener('resize', fit); video.pause(); video.src = '' }
-  }, [src])
+    addEventListener('pointermove', move, { passive: true })
+    if (reduce) { visible = false; frame(1000) }
+    return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener('resize', fit); removeEventListener('pointermove', move) }
+  }, [])
 
   return (
     <div ref={wrap} className="ascii" aria-hidden="true">
